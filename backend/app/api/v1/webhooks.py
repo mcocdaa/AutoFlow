@@ -9,11 +9,10 @@ import hmac
 import json
 import logging
 import threading
-from pathlib import Path
 from typing import Any
 
 from app.core.secrets_vault import get_secrets_vault
-from app.core.setting_manager import setting_manager
+from app.core.settings import get_settings
 from app.mcp.flows import resolve_flow
 from app.runtime import get_registry, get_runner, get_store
 from app.runtime.loaders import load_flow_spec_from_yaml_text
@@ -49,7 +48,7 @@ def _resolve_webhook_secret(flow_name: str, expected_token_in_flow: str | None) 
     if vault_token:
         return vault_token
 
-    return str(setting_manager.get("WEBHOOK_SECRET") or "")
+    return get_settings().webhook_secret
 
 
 @router.post("/webhooks/{flow_name}/{token}")
@@ -66,7 +65,7 @@ async def trigger_webhook(
     2. 将请求体作为 input 传入 Flow
     3. 支持 wait=false (异步触发并返回 run_id) 或 wait=true (同步等待执行结束)
     """
-    flows_dir = Path(setting_manager.FLOWS_DIR)
+    flows_dir = get_settings().flows_dir
     try:
         _, flow_yaml = resolve_flow(flows_dir, flow_name)
         flow = load_flow_spec_from_yaml_text(flow_yaml)

@@ -4,10 +4,9 @@
 
 from __future__ import annotations
 
-from pathlib import Path
 from typing import Any
 
-from app.core.setting_manager import setting_manager
+from app.core.settings import get_settings
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
@@ -210,7 +209,7 @@ def install_hub_flow(req: InstallHubFlowRequest) -> dict[str, Any]:
     if not flow_template:
         raise HTTPException(status_code=404, detail="Hub flow template not found")
 
-    flows_dir = Path(setting_manager.FLOWS_DIR)
+    flows_dir = get_settings().flows_dir
     flows_dir.mkdir(parents=True, exist_ok=True)
     target_file = flows_dir / f"{flow_template['name']}.flow.yaml"
 

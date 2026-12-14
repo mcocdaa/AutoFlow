@@ -9,7 +9,7 @@ import re
 from datetime import UTC, datetime
 from pathlib import Path
 
-from app.core.setting_manager import setting_manager
+from app.core.settings import get_settings
 from app.runtime.loaders import FlowLoadError, load_flow_spec_from_yaml_text
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
@@ -40,7 +40,7 @@ class SaveFlowRequest(BaseModel):
 
 
 def _flows_dir() -> Path:
-    return Path(setting_manager.FLOWS_DIR)
+    return get_settings().flows_dir
 
 
 def validate_flow_slug(slug: str) -> str:

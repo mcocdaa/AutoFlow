@@ -14,7 +14,7 @@ from typing import Any
 
 import yaml
 from app.core.registry import Registry
-from app.core.setting_manager import setting_manager
+from app.core.settings import get_settings
 
 logger = logging.getLogger(__name__)
 
@@ -22,10 +22,7 @@ DEFAULT_PLUGINS_DIR = Path(__file__).resolve().parents[3] / "plugins"
 
 
 def _plugins_dir() -> Path:
-    configured = setting_manager.get("PLUGINS_DIR", "")
-    if configured:
-        return Path(configured)
-    return DEFAULT_PLUGINS_DIR
+    return get_settings().plugins_dir
 
 
 def _load_registry_entries(plugins_dir: Path) -> dict[str, dict[str, Any]]:

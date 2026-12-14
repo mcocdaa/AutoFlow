@@ -334,9 +334,9 @@ def _extract_flows_dir(deps: McpDeps | Path | None) -> Path:
         return deps.flows_dir
     if isinstance(deps, Path):
         return deps
-    from app.core.setting_manager import setting_manager
+    from app.core.settings import get_settings
 
-    return Path(setting_manager.FLOWS_DIR)
+    return get_settings().flows_dir
 
 
 def list_saved_flows(deps: McpDeps | Path | None = None) -> list[dict[str, Any]]:
