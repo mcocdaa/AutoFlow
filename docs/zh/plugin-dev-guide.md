@@ -47,8 +47,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from app.core.plugin import CatalogEntry, Plugin
 from app.core.registry import ActionContext
-from plugins.common.plugin import Plugin
 
 
 class DummyPlugin(Plugin):
@@ -56,13 +56,20 @@ class DummyPlugin(Plugin):
 
     name = "dummy"
     version = "0.1.0"
-
-    def __init__(self, config: dict[str, Any] | None = None) -> None:
-        super().__init__(config)
-        self.actions = {
-            "dummy.echo": self._echo,
-        }
-        self.checks = {}
+    description = "回显测试插件，用于验证最小流程"
+    description_en = "Echo test plugin for verifying minimal deterministic workflows"
+    actions = {"dummy.echo": "_echo"}
+    action_catalog = {
+        "dummy.echo": CatalogEntry(
+            label="数据回显",
+            label_en="Echo Payload",
+            desc="原样回显输入数据或构造结构化结果",
+            desc_en="Echo input payload or build structured output",
+            icon="code",
+            category="dummy",
+            default_params={"message": "hello"},
+        )
+    }
 
     def _echo(self, ctx: ActionContext, params: dict[str, Any]) -> Any:
         return {
@@ -96,30 +103,21 @@ plugins:
 
 ## 2. Plugin 基类
 
-`Plugin` 基类位于 `plugins/common/plugin.py`，提供声明式元信息、统一注册与配置/dry_run/错误共性 API（替代旧版注册样板）：
+`Plugin` 基类与 `CatalogEntry` 位于核心模块 `app.core.plugin`（`backend/app/core/plugin.py`），提供声明式元信息、自描述组件目录、统一注册与配置/dry_run/错误共性 API：
 
 ```python
 class Plugin:
-    """插件基类：声明式元信息 + 统一注册 + 配置/dry_run/错误共性 API"""
+    """插件基类：声明式元信息 + 自描述目录 + 统一注册"""
 
     name: str
     version: str = "0.1.0"
-    dry_run_env: str | None = None  # 可选：部署级 dry_run 环境变量名
-
-    def __init__(self, config: dict[str, Any] | None = None) -> None:
-        self.config = config or {}
-        self.defaults = dict(self.config.get("defaults", {}))
-        self.secrets = dict(self.config.get("secrets", {}))
-        self.actions: dict[str, ActionHandler] = {}
-        self.checks: dict[str, CheckHandler] = {}
-
-    def register(self, registry: Registry) -> None:
-        """注册 plugin 元信息、actions、checks"""
-        registry.register_plugin(self.name, self.version)
-        for type_name, handler in self.actions.items():
-            registry.register_action(type_name, handler)
-        for type_name, handler in self.checks.items():
-            registry.register_check(type_name, handler)
+    description: str = ""
+    description_en: str = ""
+    dry_run_env: str | None = None
+    actions: ClassVar[dict[str, Any]] = {}
+    checks: ClassVar[dict[str, Any]] = {}
+    action_catalog: ClassVar[dict[str, CatalogEntry]] = {}
+    check_catalog: ClassVar[dict[str, CatalogEntry]] = {}
 ```
 
 关键规则：
@@ -349,8 +347,8 @@ plugins:
 对应文件 `plugins/examples/hello_world.py`：
 
 ```python
+from app.core.plugin import Plugin
 from app.core.registry import ActionContext
-from plugins.common.plugin import Plugin
 
 
 class HelloWorldPlugin(Plugin):
@@ -358,13 +356,7 @@ class HelloWorldPlugin(Plugin):
 
     name = "hello-world"
     version = "1.0.0"
-
-    def __init__(self, config: dict[str, Any] | None = None) -> None:
-        super().__init__(config)
-        self.actions = {
-            "core.hello": self._hello,
-        }
-        self.checks = {}
+    actions = {"core.hello": "_hello"}
 
     def _hello(self, ctx: ActionContext, params: dict[str, Any]) -> Any:
         name = params.get("name", "World")

@@ -24,7 +24,7 @@ version: "2.0"
 
 框架只依赖以下抽象概念：
 
-- **`Plugin` 基类**（`plugins/common/plugin.py`）：声明式元信息 `name` / `version` / `dry_run_env` + 统一 `register()` 实例方法 + 共性 API（`is_dry_run` / `setting` / `error_result`）
+- **`Plugin` 基类与 `CatalogEntry`**（`app.core.plugin` / `backend/app/core/plugin.py`）：声明式元信息 `name` / `version` / `description` / `dry_run_env` + 自描述目录 `action_catalog` / `check_catalog` + 统一 `register()` 方法 + 共性 API（`is_dry_run` / `setting` / `error_result`）
 - **`PLUGIN` 导出约定**：插件模块导出 `PLUGIN = XxxPlugin`（类引用），由 loader 实例化并注入 config
 - **`ActionHandler` / `CheckHandler`**（`app.core.registry`）：action/check 的实现签名
 

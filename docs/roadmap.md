@@ -63,7 +63,7 @@ version: "1.0"
 - **MCP / Agent 双向桥**：✅ 第一期已交付（`/mcp` Streamable HTTP，工具：发现/执行/查询/回放/产物，见 [MCP 模块](zh/modules/mcp.md)）；反向补齐 `openclaw.spawn_agent` 等 Agent-step 待做（差距清单见 `docs/examples/drafts/`），带结构化输出契约与 Check
 - **时间旅行调试**：✅ 已交付（`POST /debug/sessions/fork` 从任意步骤分叉调试 + `GET /runs/{base}/diff/{target}` 步骤级对比，见 [Runner 模块](zh/modules/runner.md)）
 - **Check-first 可验证执行**：Flow 静态 lint（未知 action/check 类型、模板引用、参数 schema）；断言覆盖率；重放旧运行并对比即"流程回归 CI"
-- **录制 → Flow（桌面闭环）**：Electron preload/IPC 录制鼠标键盘 → 生成 YAML 与候选 Check，AI 命名补全（与 desktop 插件配合）
-- **FPR 插件能力沙箱**：落实 `plugin_manger` 规范（能力声明、权限校验、effect 生命周期）；执行前展示该流程将访问网络/执行命令/读写文件
+- **录制 → Flow（桌面闭环）**：可选桌面扩展录制键鼠操作 → 生成 YAML 与候选 Check（配合 `uv sync --extra desktop` 与 desktop 插件）
+- **插件能力沙箱**：在 `app.core.plugin` 上扩展能力声明、权限校验与执行前副作用预览（网络 / 命令 / 文件读写）
 
 说明：Trigger 运行时、动作库扩充等共性能力继续按第 0 节补齐，不作为差异化卖点；可视化画布编排不在当前路线（引擎为线性步骤语义，优先只读流程图）。
