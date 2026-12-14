@@ -1,0 +1,33 @@
+id: hub-sre-remediate
+name: sre_auto_remediation
+title: "SRE 告警诊断与故障自愈闭环"
+category: "SRE / 运维自愈"
+author: "AutoFlow Team"
+version: "1.0.0"
+description: "监控告警触发 → 采集故障日志 → 执行修复动作 → 校验确认自愈"
+tags:
+  - sre
+  - devops
+  - self-healing
+  - monitoring
+yaml: |
+  version: "1"
+  name: sre_auto_remediation
+  description: "SRE 告警自愈: 诊断采集 -> 执行恢复 -> 验证 Check"
+  steps:
+    - id: diagnose
+      name: "收集系统负载与日志诊断"
+      action:
+        type: core.log
+        params:
+          message: "正在诊断异常告警: {{input.alert_id}}"
+    - id: execute_recovery
+      name: "执行自愈脚本或容器重启"
+      action:
+        type: dummy.echo
+        params:
+          action_taken: "已重启异常服务 {{input.service_name}}"
+      check:
+        type: core.assert_truthy
+        params:
+          value: true

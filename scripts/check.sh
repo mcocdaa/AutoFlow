@@ -4,14 +4,18 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
 
-cd "$PROJECT_ROOT/backend"
+cd "$PROJECT_ROOT"
 echo "==> [AutoFlow] Backend ruff check..."
-uv run ruff check --config pyproject.toml app ../plugins
+uv run ruff check backend/app backend/tests plugins
+echo "==> [AutoFlow] Backend ruff format check..."
+uv run ruff format --check backend/app backend/tests plugins
 echo "==> [AutoFlow] Backend pytest..."
 uv run pytest -q
 
 cd "$PROJECT_ROOT/frontend"
 echo "==> [AutoFlow] Frontend lint..."
 npm run lint
+echo "==> [AutoFlow] Frontend build..."
+npm run build:web
 
 echo "✓ 全部检查通过 (AutoFlow)"

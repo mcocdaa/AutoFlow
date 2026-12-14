@@ -10,10 +10,10 @@ import re
 import time
 from typing import Any
 
+from app.core.plugin import CatalogEntry, Plugin
 from app.core.registry import ActionContext
 
 from plugins.common.helpers import is_truthy, read_text, utc_now_iso, write_text
-from plugins.common.plugin import Plugin
 
 
 def _parse_answer_url(url: str) -> tuple[str | None, str | None]:
@@ -28,10 +28,39 @@ class ZhihuDigestPlugin(Plugin):
 
     name = "zhihu-digest"
     version = "0.1.0"
+    description = "知乎回答抓取与摘要草稿"
+    description_en = "Q&A answer scraping and Markdown draft publishing"
     dry_run_env = "AUTOFLOW_ZHIHU_DRY_RUN"
     actions = {
         "zhihu.fetch_answer": "_fetch_answer",
         "zhihu.post_answer_draft": "_post_answer_draft",
+    }
+    action_catalog = {
+        "zhihu.fetch_answer": CatalogEntry(
+            label="知乎回答采集",
+            label_en="Fetch Answer",
+            desc="拉取知乎指定问题回答正文内容",
+            desc_en="Fetch Q&A article body from target URL",
+            icon="read",
+            category="scraper",
+            default_params={
+                "url": "https://www.zhihu.com/question/123456/answer/789012",
+                "dry_run": True,
+            },
+        ),
+        "zhihu.post_answer_draft": CatalogEntry(
+            label="知乎草稿投递",
+            label_en="Post Answer Draft",
+            desc="将 Markdown 内容自动投递至知乎草稿",
+            desc_en="Publish Markdown summary to draft box",
+            icon="edit",
+            category="scraper",
+            default_params={
+                "question_url": "https://www.zhihu.com/question/123456",
+                "content_md": "{{input}}",
+                "dry_run": True,
+            },
+        ),
     }
 
     def _fetch_answer(self, ctx: ActionContext, params: dict[str, Any]) -> Any:

@@ -9,13 +9,13 @@ from typing import Any
 from unittest.mock import MagicMock
 
 import yaml
+from app.core.plugin import Plugin
 from app.core.registry import Registry
 from app.runtime.plugin_loader import (
     _load_plugin_config,
     _load_registry_entries,
     load_plugins,
 )
-from plugins.common.plugin import Plugin
 
 
 def _write_yaml(path: Path, data: object) -> None:

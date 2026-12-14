@@ -1,0 +1,34 @@
+id: hub-content-digest
+name: content_digest_pipeline
+title: "定时内容采集与 LLM 智能研报"
+category: "自动化数据采集"
+author: "Community"
+version: "1.2.0"
+description: "定时拉取目标数据源 → LLM 提炼关键观点 → 校验归档与多端分发"
+tags:
+  - scraper
+  - digest
+  - ai-summary
+  - scheduled
+yaml: |
+  version: "1"
+  name: content_digest_pipeline
+  description: "定时采集内容源并生成 LLM 研报"
+  cron: "0 9 * * *"
+  steps:
+    - id: fetch_feed
+      name: "拉取目标内容源"
+      action:
+        type: dummy.echo
+        params:
+          source: "daily_feed"
+    - id: summarize
+      name: "LLM 提炼精炼摘要"
+      action:
+        type: dummy.echo
+        params:
+          summary: "每日精选研报已生成"
+      check:
+        type: core.assert_truthy
+        params:
+          value: true

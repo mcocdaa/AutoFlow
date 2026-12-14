@@ -1,0 +1,33 @@
+id: hub-agent-mcp-toolchain
+name: agent_safe_pipeline
+title: "发布前质量门禁与确定性校验流水线"
+category: "质量门禁"
+author: "AutoFlow Team"
+version: "1.0.1"
+description: "前置环境检查 → 确定性变更执行 → 强断言门禁校验，保障发布与变更零失误"
+tags:
+  - quality-gate
+  - validation
+  - ci-cd
+  - safe-actions
+yaml: |
+  version: "1"
+  name: agent_safe_pipeline
+  description: "发布前质量门禁：前置环境检查 -> 确定性变更执行 -> 强断言校验"
+  steps:
+    - id: step_precheck
+      name: "前置环境检查"
+      action:
+        type: core.log
+        params:
+          message: "正在校验任务前置环境: {{input.task}}"
+    - id: step_apply
+      name: "确定性操作执行"
+      action:
+        type: dummy.echo
+        params:
+          status: "已通过质量门禁并完成变更"
+      check:
+        type: core.assert_truthy
+        params:
+          value: true

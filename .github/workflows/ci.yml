@@ -15,12 +15,9 @@ permissions:
 
 jobs:
   backend:
-    name: Backend (pytest + API regression)
+    name: Backend (ruff + pytest + API regression)
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    defaults:
-      run:
-        working-directory: backend
     steps:
       - uses: actions/checkout@v7
         with:
@@ -30,30 +27,26 @@ jobs:
         with:
           version: "0.11.19"
           enable-cache: true
-          cache-dependency-glob: |
-            uv.lock
-            backend/uv.lock
+          cache-dependency-glob: uv.lock
       - name: Set up Python
         run: uv python install 3.12
       - name: Install dependencies
         run: uv sync --frozen
+      - name: Lint & format check
+        run: |
+          uv run ruff check backend/app backend/tests plugins
+          uv run ruff format --check backend/app backend/tests plugins
       - name: Run tests
-        run: >-
-          uv run pytest tests
-          ../plugins/zhihu_digest/tests
-          ../plugins/desktop_checkin/tests
-          ../plugins/openclaw/tests
-          ../plugins/ai_deepseek/tests
-          -q
+        run: uv run pytest -q
       - name: API regression (flows + endpoints)
         run: |
-          uv run uvicorn app.main:app --host 127.0.0.1 --port 3001 &
+          uv run uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 3001 &
           UVICORN_PID=$!
           for _ in $(seq 1 30); do
             curl -sf http://127.0.0.1:3001/health > /dev/null && break
             sleep 0.5
           done
-          bash ../tools/test/feature-checks/run-checks.sh http://127.0.0.1:3001
+          bash tools/test/feature-checks/run-checks.sh http://127.0.0.1:3001
           kill $UVICORN_PID
           wait $UVICORN_PID 2>/dev/null || true
 

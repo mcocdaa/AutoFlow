@@ -44,10 +44,10 @@ load_env() {
 
 start_backend_local() {
     echo "[backend] 检查依赖..."
-    cd "$BACKEND_DIR"
-    uv sync
+    cd "$PROJECT_ROOT"
+    uv sync --frozen
     echo "[backend] 启动 http://localhost:${BACKEND_EXTERNAL_PORT:-3001}"
-    uv run uvicorn app.main:app --reload \
+    uv run uvicorn app.main:app --app-dir "$BACKEND_DIR" --reload \
         --host "${HOST:-0.0.0.0}" --port "${BACKEND_EXTERNAL_PORT:-3001}" &
 }
 
@@ -57,7 +57,7 @@ start_frontend_local() {
         (cd "$FRONTEND_DIR" && npm install)
     fi
     echo "[frontend] 启动 http://localhost:5180"
-    (cd "$FRONTEND_DIR" && DOCKER_WEB=true npm run dev) &
+    (cd "$FRONTEND_DIR" && npm run dev) &
 }
 
 run_docker() {

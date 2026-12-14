@@ -11,10 +11,20 @@ import time
 from pathlib import Path
 from typing import Any
 
+from app.core.plugin import CatalogEntry, Plugin
 from app.core.registry import ActionContext, CheckContext
 
 from plugins.common.helpers import is_truthy, safe_name
-from plugins.common.plugin import Plugin
+
+
+def _require_pyautogui() -> Any:
+    try:
+        import pyautogui
+    except ImportError as e:
+        raise RuntimeError(
+            "pyautogui is not installed; install desktop extras with 'uv sync --extra desktop'"
+        ) from e
+    return pyautogui
 
 
 def _resolve_path(p: str) -> Path:
@@ -30,6 +40,10 @@ class DesktopCheckinPlugin(Plugin):
 
     name = "desktop-checkin"
     version = "0.1.0"
+    description = "桌面自动化：窗口、点击、输入与截图"
+    description_en = (
+        "Desktop RPA automation: window focus, mouse click, typing, and screenshot"
+    )
     dry_run_env = "AUTOFLOW_DESKTOP_DRY_RUN"
     actions = {
         "desktop.activate_window": "_activate_window",
@@ -44,6 +58,106 @@ class DesktopCheckinPlugin(Plugin):
     checks = {
         "desktop.image_exists": "_image_exists",
         "desktop.window_title_contains": "_window_title_contains",
+    }
+    action_catalog = {
+        "desktop.activate_window": CatalogEntry(
+            label="激活桌面窗口",
+            label_en="Focus Desktop Window",
+            desc="按窗口标题查找并激活前置目标应用窗口",
+            desc_en="Find and focus desktop window by title",
+            icon="desktop",
+            category="desktop",
+            default_params={"title": "App", "dry_run": True},
+        ),
+        "desktop.click": CatalogEntry(
+            label="模拟鼠标点击",
+            label_en="Mouse Click",
+            desc="控制桌面鼠标在指定坐标点击",
+            desc_en="Click desktop cursor at target coordinates",
+            icon="aim",
+            category="desktop",
+            default_params={"x": 500, "y": 300, "dry_run": True},
+        ),
+        "desktop.double_click": CatalogEntry(
+            label="模拟鼠标双击",
+            label_en="Double Click",
+            desc="控制桌面鼠标在指定坐标双击",
+            desc_en="Double-click cursor at target coordinates",
+            icon="aim",
+            category="desktop",
+            default_params={"x": 500, "y": 300, "dry_run": True},
+        ),
+        "desktop.drag": CatalogEntry(
+            label="鼠标拖拽移动",
+            label_en="Mouse Drag",
+            desc="从起始坐标按住拖拽至目标坐标",
+            desc_en="Drag cursor from start to target coordinates",
+            icon="drag",
+            category="desktop",
+            default_params={
+                "from_x": 100,
+                "from_y": 100,
+                "to_x": 400,
+                "to_y": 400,
+                "dry_run": True,
+            },
+        ),
+        "desktop.type_text": CatalogEntry(
+            label="键盘文本输入",
+            label_en="Type Text",
+            desc="模拟键盘向当前焦点窗口输入字符串",
+            desc_en="Type text string into focused desktop window",
+            icon="key",
+            category="desktop",
+            default_params={"text": "hello", "dry_run": True},
+        ),
+        "desktop.hotkey": CatalogEntry(
+            label="组合快捷键",
+            label_en="Send Hotkey",
+            desc="发送 Ctrl/Alt/Shift 等系统组合快捷键",
+            desc_en="Send Ctrl/Alt/Shift keyboard shortcuts",
+            icon="thunderbolt",
+            category="desktop",
+            default_params={"keys": ["ctrl", "s"], "dry_run": True},
+        ),
+        "desktop.wait": CatalogEntry(
+            label="桌面等待",
+            label_en="Desktop Wait",
+            desc="在桌面自动化步骤之间等待指定时长",
+            desc_en="Wait between desktop automation actions",
+            icon="clock",
+            category="desktop",
+            default_params={"seconds": 1, "dry_run": True},
+        ),
+        "desktop.screenshot": CatalogEntry(
+            label="屏幕截屏",
+            label_en="Screenshot",
+            desc="截取当前桌面屏幕保存为产物",
+            desc_en="Capture desktop screen and save as artifact",
+            icon="camera",
+            category="desktop",
+            default_params={"name": "screenshot.png", "dry_run": True},
+        ),
+    }
+    check_catalog = {
+        "desktop.image_exists": CatalogEntry(
+            label="屏幕图像匹配校验",
+            label_en="Image Match Check",
+            desc="检测屏幕上是否存在指定模板图像",
+            desc_en="Verify template image exists on screen",
+            icon="picture",
+            category="check",
+            default_params={"template_path": "template.png", "timeout_seconds": 1},
+        ),
+        "desktop.window_title_contains": CatalogEntry(
+            label="窗口标题包含校验",
+            label_en="Window Title Check",
+            desc="校验当前活动窗口标题包含指定文本",
+            desc_en="Verify active window title contains text",
+            icon="desktop",
+            category="check",
+            default_params={"needle": "App"},
+        ),
     }
 
     def _activate_window(self, ctx: ActionContext, params: dict[str, Any]) -> Any:
@@ -131,7 +245,7 @@ class DesktopCheckinPlugin(Plugin):
                 "dry_run": True,
             }
 
-        import pyautogui
+        pyautogui = _require_pyautogui()
 
         pyautogui.click(x=x, y=y, clicks=clicks, interval=interval, button=button)
         return {
@@ -166,7 +280,7 @@ class DesktopCheckinPlugin(Plugin):
                 "dry_run": True,
             }
 
-        import pyautogui
+        pyautogui = _require_pyautogui()
 
         pyautogui.moveTo(from_x, from_y)
         pyautogui.dragTo(to_x, to_y, duration=duration, button=button)
@@ -192,7 +306,7 @@ class DesktopCheckinPlugin(Plugin):
                 "dry_run": True,
             }
 
-        import pyautogui
+        pyautogui = _require_pyautogui()
 
         pyautogui.typewrite(text, interval=interval)
         if secret:
@@ -213,7 +327,7 @@ class DesktopCheckinPlugin(Plugin):
         if self.is_dry_run(ctx, params):
             return {"sent": True, "keys": keys, "dry_run": True}
 
-        import pyautogui
+        pyautogui = _require_pyautogui()
 
         pyautogui.hotkey(*keys)
         return {"sent": True, "keys": keys, "dry_run": False}
@@ -253,7 +367,7 @@ class DesktopCheckinPlugin(Plugin):
                 "dry_run": True,
             }
 
-        import pyautogui
+        pyautogui = _require_pyautogui()
 
         if region is not None:
             if not isinstance(region, list) or len(region) != 4:
@@ -283,7 +397,7 @@ class DesktopCheckinPlugin(Plugin):
         confidence = params.get("confidence")
 
         deadline = time.time() + max(0.0, timeout_seconds)
-        import pyautogui
+        pyautogui = _require_pyautogui()
 
         template = _resolve_path(str(template_path))
 

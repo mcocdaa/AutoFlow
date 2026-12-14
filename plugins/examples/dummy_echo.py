@@ -7,8 +7,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from app.core.plugin import Plugin
 from app.core.registry import ActionContext
-from plugins.common.plugin import Plugin
 
 
 class DummyEchoPlugin(Plugin):
