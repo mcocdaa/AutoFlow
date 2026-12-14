@@ -5,8 +5,6 @@ export interface HubFlowSummary {
   category: string
   author: string
   version: string
-  installs: number
-  rating: number
   description: string
   tags: string[]
 }

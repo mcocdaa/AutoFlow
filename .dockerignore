@@ -6,7 +6,6 @@
 # 文档与本地工具
 docs/*
 !docs/examples
-plugin_manger
 openspec
 .trae
 .claude
@@ -18,6 +17,7 @@ openspec
 **/*.pyc
 **/.pytest_cache
 **/.ruff_cache
+.venv
 backend/.venv
 backend/tests
 backend/app/artifacts
@@ -28,7 +28,6 @@ node_modules
 **/node_modules
 frontend/dist
 **/dist
-**/dist-electron
 
 # 环境变量与 secrets
 .env

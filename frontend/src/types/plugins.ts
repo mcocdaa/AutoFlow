@@ -1,6 +1,8 @@
 export interface Plugin {
   name: string
   version: string
+  description?: string
+  description_en?: string
 }
 
 export interface PluginError {
@@ -17,6 +19,8 @@ export interface PluginCatalogItem {
   category: string
   kind: 'action' | 'check'
   defaultParams?: Record<string, unknown>
+  label_en?: string
+  desc_en?: string
 }
 
 export interface PluginsResponse {

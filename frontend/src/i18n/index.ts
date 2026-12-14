@@ -153,7 +153,7 @@ const messages: Record<Locale, Record<string, string>> = {
     'hub.heroTitle': '高可靠确定性工作流集市',
     'hub.heroDesc': '所有模板均内置 Check 断言校验、异常分支与自动重试策略，开箱即用。',
     'hub.stat.templates': '精选流程模板',
-    'hub.stat.installs': '社区累计部署',
+    'hub.stat.categories': '模板分类',
     'hub.stat.checkCoverage': 'Check 校验覆盖',
     'hub.cat.all': '全部',
     'hub.cat.sre': 'SRE 运维自愈',
@@ -161,7 +161,6 @@ const messages: Record<Locale, Record<string, string>> = {
     'hub.cat.agent': '质量门禁',
     'hub.cat.rpa': '桌面 RPA',
     'hub.searchPlaceholder': '搜索流程标题、名称、说明或标签...',
-    'hub.installsCount': '{count} 安装',
     'hub.viewYaml': '查看 YAML',
     'hub.install': '一键安装',
     'hub.openInCanvas': '在画布打开',
@@ -490,7 +489,7 @@ const messages: Record<Locale, Record<string, string>> = {
     'hub.heroTitle': 'Deterministic Workflow Marketplace',
     'hub.heroDesc': 'Every template includes built-in Check assertions, fallback branches, and automatic retry policies out of the box.',
     'hub.stat.templates': 'Curated Templates',
-    'hub.stat.installs': 'Community Installs',
+    'hub.stat.categories': 'Categories',
     'hub.stat.checkCoverage': 'Check Coverage',
     'hub.cat.all': 'All',
     'hub.cat.sre': 'SRE Auto-Remediation',
@@ -498,7 +497,6 @@ const messages: Record<Locale, Record<string, string>> = {
     'hub.cat.agent': 'Quality Gate',
     'hub.cat.rpa': 'Desktop RPA',
     'hub.searchPlaceholder': 'Search flow title, name, description, or tags...',
-    'hub.installsCount': '{count} installs',
     'hub.viewYaml': 'View YAML',
     'hub.install': 'Install',
     'hub.openInCanvas': 'Open in Canvas',
@@ -821,11 +819,11 @@ export const HUB_FLOW_I18N: Record<
       description: 'Alert Trigger → Log Diagnostics → Recovery Execution → Self-Healing Check Verification',
     },
   },
-  'hub-zhihu-digest': {
+  'hub-content-digest': {
     en: {
-      title: 'Trending Q&A Scraper & LLM Digest',
+      title: 'Scheduled Content Digest & LLM Summary',
       category: 'AI Scraping & Digest',
-      description: 'Scheduled Feed Scraping → DeepSeek/LLM Key Insight Extraction → Multi-Channel Delivery',
+      description: 'Scheduled Source Fetch → LLM Key Insight Extraction → Verified Archive & Delivery',
     },
   },
   'hub-agent-mcp-toolchain': {
@@ -947,8 +945,8 @@ export const YAML_COMMENT_ZH_MAP: Record<string, string> = Object.fromEntries(
 export const FLOW_DESC_EN_MAP: Record<string, string> = {
   'SRE 告警自愈: 诊断采集 -> 执行恢复 -> 验证 Check':
     HUB_FLOW_I18N['hub-sre-remediate'].en.description,
-  '定时采集知乎内容并生成 LLM 研报':
-    HUB_FLOW_I18N['hub-zhihu-digest'].en.description,
+  '定时采集内容源并生成 LLM 研报':
+    HUB_FLOW_I18N['hub-content-digest'].en.description,
   '将易出错的多步骤外部调用封装为确定性带 Check 的复合 MCP 工具':
     HUB_FLOW_I18N['hub-agent-mcp-toolchain'].en.description,
   '发布前质量门禁：前置环境检查 -> 确定性变更执行 -> 强断言校验':
