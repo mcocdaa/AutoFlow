@@ -47,7 +47,7 @@ start_backend_local() {
     cd "$PROJECT_ROOT"
     uv sync --frozen
     echo "[backend] 启动 http://localhost:${BACKEND_EXTERNAL_PORT:-3001}"
-    uv run uvicorn app.main:app --app-dir "$BACKEND_DIR" --reload \
+    uv run --frozen uvicorn app.main:app --app-dir "$BACKEND_DIR" --reload \
         --host "${HOST:-0.0.0.0}" --port "${BACKEND_EXTERNAL_PORT:-3001}" &
 }
 

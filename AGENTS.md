@@ -25,9 +25,9 @@ AutoFlow is the deterministic DAG execution and step-debugger engine (`Trigger -
 ```bash
 # Backend checks & tests (from repo root, single uv workspace)
 uv sync --frozen
-uv run ruff check backend/app backend/tests plugins
-uv run ruff format --check backend/app backend/tests plugins
-uv run pytest -q
+uv run --frozen ruff check backend/app backend/tests plugins
+uv run --frozen ruff format --check backend/app backend/tests plugins
+uv run --frozen pytest -q
 
 # Frontend checks & web build
 cd frontend && npm run lint && npm run build:web

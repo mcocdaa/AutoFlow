@@ -6,11 +6,11 @@ PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
 
 cd "$PROJECT_ROOT"
 echo "==> [AutoFlow] Backend ruff check..."
-uv run ruff check backend/app backend/tests plugins
+uv run --frozen ruff check backend/app backend/tests plugins
 echo "==> [AutoFlow] Backend ruff format check..."
-uv run ruff format --check backend/app backend/tests plugins
+uv run --frozen ruff format --check backend/app backend/tests plugins
 echo "==> [AutoFlow] Backend pytest..."
-uv run pytest -q
+uv run --frozen pytest -q
 
 cd "$PROJECT_ROOT/frontend"
 echo "==> [AutoFlow] Frontend lint..."

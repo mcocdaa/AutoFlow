@@ -27,7 +27,7 @@ logger = logging.getLogger(__name__)
 
 # 预设高危敏感信息正则匹配模式
 SENSITIVE_PATTERNS: list[re.Pattern] = [
-    # 常见 API Key (OpenAI, DeepSeek, Claude, GitHub etc.)
+    # Common API key prefixes (sk-..., ghp_..., gho_...)
     re.compile(r"\b(sk-[a-zA-Z0-9]{20,})\b"),
     re.compile(r"\b(ghp_[a-zA-Z0-9]{20,})\b"),
     re.compile(r"\b(gho_[a-zA-Z0-9]{20,})\b"),

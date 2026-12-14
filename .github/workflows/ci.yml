@@ -34,13 +34,13 @@ jobs:
         run: uv sync --frozen
       - name: Lint & format check
         run: |
-          uv run ruff check backend/app backend/tests plugins
-          uv run ruff format --check backend/app backend/tests plugins
+          uv run --frozen ruff check backend/app backend/tests plugins
+          uv run --frozen ruff format --check backend/app backend/tests plugins
       - name: Run tests
-        run: uv run pytest -q
+        run: uv run --frozen pytest -q
       - name: API regression (flows + endpoints)
         run: |
-          uv run uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 3001 &
+          uv run --frozen uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 3001 &
           UVICORN_PID=$!
           for _ in $(seq 1 30); do
             curl -sf http://127.0.0.1:3001/health > /dev/null && break
