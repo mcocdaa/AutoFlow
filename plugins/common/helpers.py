@@ -1,36 +1,19 @@
 # @file /plugins/common/helpers.py
-# @brief 插件共享工具函数(从 desktop_checkin/zhihu_digest/ai_deepseek 去重而来)
+# @brief 插件共享文件与时间工具函数
 # @create 2026-08-10
 
 from __future__ import annotations
 
-import os
 import re
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
 
+from app.core.plugin import is_truthy, resolve_env_value
 from app.core.registry import ActionContext
 
 
 def _repo_root() -> Path:
     return Path(__file__).resolve().parents[2]
-
-
-def is_truthy(v: Any) -> bool:
-    """布尔化判定:None/False 为假;字符串按 {1,true,yes,y,on} 判定"""
-    if v is None:
-        return False
-    if isinstance(v, bool):
-        return v
-    return str(v).strip().lower() in {"1", "true", "yes", "y", "on"}
-
-
-def resolve_env_value(value: Any) -> Any:
-    """若 value 为 "env:VAR" 形式则解析为环境变量值,否则原样返回"""
-    if isinstance(value, str) and value.startswith("env:"):
-        return os.getenv(value[4:])
-    return value
 
 
 def read_text(ctx: ActionContext, path: str, extra_roots: tuple[Path, ...] = ()) -> str:
@@ -62,3 +45,13 @@ def safe_name(name: str, fallback: str) -> str:
     n = Path(name).name
     n = re.sub(r"[^a-zA-Z0-9._-]+", "_", n)
     return n or fallback
+
+
+__all__ = [
+    "is_truthy",
+    "read_text",
+    "resolve_env_value",
+    "safe_name",
+    "utc_now_iso",
+    "write_text",
+]

@@ -9,7 +9,6 @@
 FROM node:26-alpine AS frontend-builder
 
 WORKDIR /build/frontend
-ENV ELECTRON_SKIP_BINARY_DOWNLOAD=1
 COPY frontend/package.json frontend/package-lock.json* ./
 RUN npm ci
 COPY frontend/ ./
@@ -23,10 +22,10 @@ ENV PORT=3000 \
     SERVE_STATIC_FILES=true \
     STATIC_FILES_DIR=/app/static \
     PYTHONPATH=/app/backend:/app \
-    PATH="/app/backend/.venv/bin:$PATH"
+    PATH="/app/.venv/bin:$PATH"
 EXPOSE 3000
 
-WORKDIR /app/backend
+WORKDIR /app
 
 # curl 供 HEALTHCHECK 使用
 RUN apt-get update && apt-get install -y --no-install-recommends curl \
@@ -36,14 +35,16 @@ RUN apt-get update && apt-get install -y --no-install-recommends curl \
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
 
 # 依赖层缓存: 先装依赖,后拷源码
-COPY backend/pyproject.toml backend/uv.lock ./
+COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
 
 # 源码 + 内置插件 + 前端静态文件
-COPY backend/ ./
+COPY backend/ /app/backend/
 COPY plugins/ /app/plugins/
 COPY flows/ /app/flows/
 COPY --from=frontend-builder /build/frontend/dist /app/static
+
+WORKDIR /app/backend
 
 HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
     CMD curl -fsS http://localhost:3000/health || exit 1

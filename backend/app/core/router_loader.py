@@ -28,7 +28,7 @@ def include_routers_from_directory(
 
     base_name = package_name.split(".")[-1]
 
-    for path in directory_path.iterdir():
+    for path in sorted(directory_path.iterdir(), key=lambda p: p.name):
         # 1. 跳过自己
         if path.name == "__init__.py":
             continue
@@ -44,24 +44,22 @@ def include_routers_from_directory(
         if not module_name or module_name in skip_modules:
             continue
 
-        # 3. 动态导入
+        # 3. 动态导入 — 失败立即上抛，不在启动期静默吞错
         try:
             module = importlib.import_module(f".{module_name}", package=package_name)
+        except Exception:
+            logger.exception("加载路由模块失败: %s.%s", package_name, module_name)
+            raise
 
-            # 4. 检查并挂载 router
-            if hasattr(module, "router"):
-                sub_router = module.router
+        # 4. 检查并挂载 router
+        if hasattr(module, "router"):
+            sub_router = module.router
 
-                kwargs = {"prefix": f"/{base_name}"}
-                if auto_tag:
-                    kwargs["tags"] = [module_name]
-                if auto_prefix:
-                    kwargs["prefix"] += f"/{module_name}"
+            kwargs: dict[str, object] = {"prefix": f"/{base_name}"}
+            if auto_tag:
+                kwargs["tags"] = [module_name]
+            if auto_prefix:
+                kwargs["prefix"] = f"{kwargs['prefix']}/{module_name}"
 
-                parent_router.include_router(sub_router, **kwargs)
-                logger.info(
-                    "已挂载路由: %s.%s, **%s", package_name, module_name, kwargs
-                )
-
-        except Exception as e:
-            logger.warning("挂载失败 %s: %s", module_name, e)
+            parent_router.include_router(sub_router, **kwargs)
+            logger.info("已挂载路由: %s.%s, **%s", package_name, module_name, kwargs)

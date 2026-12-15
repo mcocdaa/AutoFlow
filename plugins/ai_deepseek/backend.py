@@ -10,10 +10,10 @@ from dataclasses import dataclass
 from typing import Any
 
 import httpx
+from app.core.plugin import CatalogEntry, Plugin
 from app.core.registry import ActionContext
 
 from plugins.common.helpers import read_text, write_text
-from plugins.common.plugin import Plugin
 
 
 @dataclass(frozen=True)
@@ -82,8 +82,21 @@ class AIDeepSeekPlugin(Plugin):
 
     name = "ai-deepseek"
     version = "0.1.0"
+    description = "DeepSeek 文本总结"
+    description_en = "DeepSeek LLM text summarization and insight extraction"
     dry_run_env = "AUTOFLOW_AI_DRY_RUN"
     actions = {"ai.deepseek_summarize": "_deepseek_summarize"}
+    action_catalog = {
+        "ai.deepseek_summarize": CatalogEntry(
+            label="DeepSeek 推理",
+            label_en="DeepSeek Summarize",
+            desc="调用大模型进行智能摘要与信息提取",
+            desc_en="Summarize text and extract insights via LLM",
+            icon="bulb",
+            category="ai",
+            default_params={"input": "请精炼以下要点: {{input}}", "dry_run": True},
+        )
+    }
 
     def _get_deepseek_api_key(self, params: dict[str, Any]) -> str:
         """api_key 取值链:params.api_key > defaults.api_key

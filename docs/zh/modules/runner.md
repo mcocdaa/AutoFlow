@@ -51,6 +51,7 @@ version: "2.1"
 - `next_step_index = k` 表示重试第 k 步；`k+1` 表示从第 k 步之后继续（跳过）；越界 400，无 `request.json` 404
 - 状态从 `run.json` 前缀 + `request.json`（input/vars）按 `session.step()` 语义重建：`current_input`/`step_outputs`/`runtime_vars`，无需额外落盘
 - lineage：新 `RunResult` 记录 `parent_run_id` 与 `fork_step_index`，前缀步骤原样保留，前缀耗时不重复计时
+- **DAG 分叉边界前提**：线性流程按 `next_step_index` 精确切分；并发 DAG 流程通过连续已完成的拓扑层推导 `layer_index`，若 `next_step_index` 落在并行层内部，未完成层将从该层起点重跑（已完成步骤按 `completed_ids` 跳过）。
 
 ## 运行对比（diff）
 
@@ -61,6 +62,5 @@ version: "2.1"
 
 ## 相关文档
 
-- 运行可观测性与单步调试设计：`docs/superpowers/specs/2026-09-15-runtime-debug-observability-design.md`
-- 时间旅行调试设计：`docs/superpowers/specs/2026-09-18-time-travel-debug-design.md`
 - API 回归脚本：`tools/test/feature-checks/run-checks.py`（check 01-17）
+- 历史设计归档：见 git tag `archive/pre-cleanup-2026-12`

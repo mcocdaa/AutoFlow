@@ -7,7 +7,6 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from app.core.setting_manager import setting_manager
 from app.mcp.tools import get_saved_flow, list_saved_flows, save_flow
 from fastapi.testclient import TestClient
 
@@ -47,7 +46,7 @@ def test_flows_crud_lifecycle(
 ) -> None:
     flows_dir = tmp_path / "flows"
     flows_dir.mkdir(parents=True, exist_ok=True)
-    monkeypatch.setitem(setting_manager.config, "FLOWS_DIR", str(flows_dir))
+    monkeypatch.setenv("FLOWS_DIR", str(flows_dir))
 
     # 1. 初始列表为空
     res = client.get("/api/v1/flows")
@@ -108,7 +107,7 @@ def test_flows_rejects_invalid_yaml_and_path_traversal(
 ) -> None:
     flows_dir = tmp_path / "flows"
     flows_dir.mkdir(parents=True, exist_ok=True)
-    monkeypatch.setitem(setting_manager.config, "FLOWS_DIR", str(flows_dir))
+    monkeypatch.setenv("FLOWS_DIR", str(flows_dir))
 
     # 1. 非法 YAML 被 400 拒绝
     bad_yaml_res = client.put(
@@ -141,7 +140,7 @@ def test_flows_rejects_invalid_yaml_and_path_traversal(
 def test_mcp_saved_flow_tools(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     flows_dir = tmp_path / "flows"
     flows_dir.mkdir(parents=True, exist_ok=True)
-    monkeypatch.setitem(setting_manager.config, "FLOWS_DIR", str(flows_dir))
+    monkeypatch.setenv("FLOWS_DIR", str(flows_dir))
 
     saved = save_flow(slug="agent_created", flow_yaml=SAMPLE_FLOW_YAML)
     assert saved["slug"] == "agent_created"

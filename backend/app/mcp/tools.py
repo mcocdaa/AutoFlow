@@ -311,22 +311,14 @@ def get_run_diff(deps: McpDeps, run_id_a: str, run_id_b: str) -> dict[str, Any]:
 def search_flow_hub(
     category: str | None = None, query: str | None = None
 ) -> list[dict[str, Any]]:
-    """搜索 Flow Hub 流程市场上的模板"""
-    from app.api.v1.hub import CURATED_HUB_FLOWS
+    """搜索 Flow Hub 流程模板目录"""
+    from app.core.settings import get_settings
+    from app.runtime.storage.hub_store import search_hub_templates, template_to_dict
 
-    flows = CURATED_HUB_FLOWS
-    if category:
-        flows = [f for f in flows if f["category"] == category]
-    if query:
-        q = query.lower()
-        flows = [
-            f
-            for f in flows
-            if q in f["name"].lower()
-            or q in f["title"].lower()
-            or q in f["description"].lower()
-        ]
-    return flows
+    templates = search_hub_templates(
+        get_settings().templates_dir, category=category, query=query
+    )
+    return [template_to_dict(t) for t in templates]
 
 
 def _extract_flows_dir(deps: McpDeps | Path | None) -> Path:
@@ -334,14 +326,14 @@ def _extract_flows_dir(deps: McpDeps | Path | None) -> Path:
         return deps.flows_dir
     if isinstance(deps, Path):
         return deps
-    from app.core.setting_manager import setting_manager
+    from app.core.settings import get_settings
 
-    return Path(setting_manager.FLOWS_DIR)
+    return get_settings().flows_dir
 
 
 def list_saved_flows(deps: McpDeps | Path | None = None) -> list[dict[str, Any]]:
     """列出服务端 flows/ 目录下所有已保存的 FlowRecord"""
-    from app.api.v1.flows import list_flow_records
+    from app.runtime.storage.flow_store import list_flow_records
 
     flows_dir = _extract_flows_dir(deps)
     return [r.model_dump(mode="json") for r in list_flow_records(flows_dir)]
@@ -352,7 +344,7 @@ def get_saved_flow(
     slug: str | None = None,
 ) -> dict[str, Any]:
     """按 slug 读取服务端 flows/ 目录下的单个 FlowRecord"""
-    from app.api.v1.flows import get_flow_record
+    from app.runtime.storage.flow_store import get_flow_record
 
     if isinstance(deps_or_slug, str):
         flows_dir = _extract_flows_dir(None)
@@ -375,7 +367,7 @@ def save_flow(
     flow_yaml: str | None = None,
 ) -> dict[str, Any]:
     """校验并保存 Flow YAML 到服务端 flows/{slug}.yaml"""
-    from app.api.v1.flows import save_flow_record
+    from app.runtime.storage.flow_store import save_flow_record
 
     if isinstance(deps_or_slug, (McpDeps, Path)):
         flows_dir = _extract_flows_dir(deps_or_slug)

@@ -27,12 +27,12 @@
       </div>
       <div class="hero-stats">
         <div class="stat-card">
-          <div class="stat-value">{{ flows.length }}+</div>
+          <div class="stat-value">{{ flows.length }}</div>
           <div class="stat-label">{{ t('hub.stat.templates') }}</div>
         </div>
         <div class="stat-card">
-          <div class="stat-value">{{ totalInstalls.toLocaleString() }}+</div>
-          <div class="stat-label">{{ t('hub.stat.installs') }}</div>
+          <div class="stat-value">{{ categoriesCount }}</div>
+          <div class="stat-label">{{ t('hub.stat.categories') }}</div>
         </div>
         <div class="stat-card">
           <div class="stat-value">100%</div>
@@ -86,16 +86,13 @@
         class="flow-card-wrapper"
       >
         <a-card class="flow-card" hoverable :body-style="{ padding: '20px' }">
-          <!-- 卡片头部：分类标签与评分 -->
+          <!-- 卡片头部：分类标签与版本 -->
           <div class="card-header">
             <a-tag :color="getCategoryColor(flow.category)" class="category-tag">
               <component :is="getCategoryIcon(flow.category)" style="margin-right: 4px;" />
               {{ flow.category }}
             </a-tag>
-            <div class="rating-badge">
-              <StarFilled class="star-icon" />
-              <span class="rating-number">{{ flow.rating.toFixed(1) }}</span>
-            </div>
+            <span class="flow-version">v{{ flow.version }}</span>
           </div>
 
           <!-- 卡片主内容：标题、标识、描述 -->
@@ -121,15 +118,11 @@
             </a-tag>
           </div>
 
-          <!-- 底部元信息：作者与安装量 -->
+          <!-- 底部元信息：作者 -->
           <div class="card-meta-bar">
             <div class="author-info">
               <UserOutlined class="meta-icon" />
               <span>{{ flow.author }}</span>
-            </div>
-            <div class="installs-info">
-              <DownloadOutlined class="meta-icon" />
-              <span>{{ t('hub.installsCount', { count: flow.installs.toLocaleString() }) }}</span>
             </div>
           </div>
 
@@ -250,7 +243,6 @@ import {
   RocketOutlined,
   SafetyCertificateOutlined,
   ShopOutlined,
-  StarFilled,
   SyncOutlined,
   UserOutlined,
 } from '@ant-design/icons-vue'
@@ -305,9 +297,9 @@ function localizeHubFlow(flow: HubFlowSummary): HubFlowSummary {
   return orig ? { ...orig } : flow
 }
 
-// 累计安装量计算
-const totalInstalls = computed(() => {
-  return flows.value.reduce((acc, curr) => acc + (curr.installs || 0), 0)
+// 模板分类数统计
+const categoriesCount = computed(() => {
+  return new Set(flows.value.map((f) => f.category)).size
 })
 
 // 分类与关键词过滤后的列表
@@ -654,24 +646,6 @@ onMounted(() => {
   padding: 2px 10px;
 }
 
-.rating-badge {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 8px;
-  background: #FFFBEB;
-  border: 1px solid #FDE68A;
-  border-radius: 9999px;
-  font-size: 12px;
-  font-weight: 600;
-  color: #D97706;
-}
-
-.star-icon {
-  font-size: 11px;
-  color: #F59E0B;
-}
-
 .card-main {
   flex: 1;
   margin-bottom: 14px;
@@ -750,8 +724,7 @@ onMounted(() => {
   color: var(--flow-text-secondary);
 }
 
-.author-info,
-.installs-info {
+.author-info {
   display: flex;
   align-items: center;
   gap: 5px;

@@ -265,8 +265,8 @@ _scheduler_instance: CronScheduler | None = None
 def get_cron_scheduler() -> CronScheduler:
     global _scheduler_instance
     if _scheduler_instance is None:
-        from app.core.setting_manager import setting_manager
+        from app.core.settings import get_settings
 
-        flows_dir = Path(setting_manager.FLOWS_DIR)
+        flows_dir = get_settings().flows_dir
         _scheduler_instance = CronScheduler(flows_dir)
     return _scheduler_instance

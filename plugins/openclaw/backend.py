@@ -17,9 +17,8 @@ from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
+from app.core.plugin import CatalogEntry, Plugin
 from app.core.registry import ActionContext, CheckContext
-
-from plugins.common.plugin import Plugin
 
 logger = logging.getLogger(__name__)
 
@@ -29,6 +28,10 @@ class OpenClawPlugin(Plugin):
 
     name = "openclaw"
     version = "0.1.0"
+    description = "OpenClaw 集成：HTTP 请求、命令执行与记录上报"
+    description_en = (
+        "OpenClaw integration: HTTP requests, shell execution, and KnowFlow reporting"
+    )
     actions = {
         "openclaw.http_request": "_http_request",
         "openclaw.exec": "_exec_command",
@@ -37,6 +40,55 @@ class OpenClawPlugin(Plugin):
     checks = {
         "openclaw.status_code_ok": "_status_code_ok",
         "openclaw.exit_code_zero": "_exit_code_zero",
+    }
+    action_catalog = {
+        "openclaw.http_request": CatalogEntry(
+            label="HTTP 请求",
+            label_en="HTTP Request",
+            desc="向外部 REST API 发起 GET/POST 请求",
+            desc_en="Send GET/POST requests to external REST APIs",
+            icon="global",
+            category="core",
+            default_params={"url": "https://api.example.com", "method": "GET"},
+        ),
+        "openclaw.exec": CatalogEntry(
+            label="命令执行",
+            label_en="Shell Command",
+            desc="执行本地 Bash 脚本或系统指令",
+            desc_en="Execute local Bash scripts or CLI commands",
+            icon="terminal",
+            category="core",
+            default_params={"command": 'echo "hello from shell"'},
+        ),
+        "openclaw.knowflow_record": CatalogEntry(
+            label="KnowFlow 归档",
+            label_en="KnowFlow Archive",
+            desc="将流程结果沉淀至 KnowFlow 知识库",
+            desc_en="Archive workflow output to KnowFlow KB",
+            icon="database",
+            category="scraper",
+            default_params={"name": "digest_report", "project_id": "default"},
+        ),
+    }
+    check_catalog = {
+        "openclaw.status_code_ok": CatalogEntry(
+            label="HTTP 状态码校验",
+            label_en="HTTP Status OK",
+            desc="校验 OpenClaw HTTP 响应状态码等于期望值",
+            desc_en="Verify OpenClaw HTTP status matches expected",
+            icon="global",
+            category="check",
+            default_params={"expected": 200},
+        ),
+        "openclaw.exit_code_zero": CatalogEntry(
+            label="零退出码校验",
+            label_en="Exit Code Zero",
+            desc="校验命令执行退出码 exit_code == 0",
+            desc_en="Verify shell command exit_code == 0",
+            icon="terminal",
+            category="check",
+            default_params={},
+        ),
     }
 
     def _http_json(self, req: Request, *, timeout: float = 30) -> dict[str, Any]:

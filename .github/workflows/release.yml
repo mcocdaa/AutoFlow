@@ -27,26 +27,21 @@ jobs:
         run: |
           EXPECTED="${GITHUB_REF_NAME#v}"
           ROOT_VER=$(python3 -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')
-          BACKEND_VER=$(python3 -c 'import tomllib; print(tomllib.load(open("backend/pyproject.toml", "rb"))["project"]["version"])')
           FRONTEND_VER=$(node -p 'require("./frontend/package.json").version')
-          echo "Tag version: $EXPECTED | root: $ROOT_VER | backend: $BACKEND_VER | frontend: $FRONTEND_VER"
+          echo "Tag version: $EXPECTED | root: $ROOT_VER | frontend: $FRONTEND_VER"
           test "$ROOT_VER" = "$EXPECTED"
-          test "$BACKEND_VER" = "$EXPECTED"
           test "$FRONTEND_VER" = "$EXPECTED"
       - name: Install uv
         uses: astral-sh/setup-uv@v10.4.0
         with:
           version: "0.11.19"
           enable-cache: true
-          cache-dependency-glob: |
-            uv.lock
-            backend/uv.lock
+          cache-dependency-glob: uv.lock
       - name: Run backend tests
-        working-directory: backend
         run: |
           uv python install 3.12
           uv sync --frozen
-          uv run pytest tests ../plugins/zhihu_digest/tests ../plugins/desktop_checkin/tests ../plugins/openclaw/tests ../plugins/ai_deepseek/tests -q
+          uv run --frozen pytest -q
       - uses: actions/setup-node@v7
         with:
           node-version: "22"

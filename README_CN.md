@@ -21,7 +21,7 @@
 
 ## ✨ 核心特性
 
-- **确定性 `Trigger → Action → Check` DAG 引擎**：支持声明式 YAML 流程编排、失败重试、条件分支（`when`）、循环迭代（`for_each`）以及动作后置断言（`Check`）。
+- **确定性 `Trigger → Action → Check` DAG 引擎**：支持声明式 YAML 流程编排、失败重试、条件分支（`condition`）、循环迭代（`for_each`）以及动作后置断言（`Check`）。
 - **交互式时间旅行单步调试与重放**：支持创建持久化调试会话，进行单步执行（Step）、断点续跑（Continue）、上下文观测，以及历史运行一键重放（Replay）。
 - **统一的流程图 CRUD 与动态插件目录**：通过 `/api/v1/flows` 服务端存储与 `/api/v1/plugins/catalog` 动态参数 Schema，实现可视化 DAG 画布与 AI Agent 的双向实时同步。
 - **原生 MCP Server（`/mcp`）与 OpenClaw 双向集成**：向 Claude Code、Cursor 及 OpenClaw 直接暴露流程发现、执行、状态查询、回放与产物读取工具。
@@ -61,13 +61,13 @@ bash scripts/start.sh local frontend # 仅启动前端 (:5180，自动代理至 
 curl -X PUT http://localhost:3001/api/v1/flows/hello-agent \
   -H "Content-Type: application/json" \
   -d '{
-    "flow_yaml": "name: hello-agent\nsteps:\n  - id: greet\n    action: log\n    params:\n      message: \"Hello from AutoFlow!\"\n    check:\n      type: always_pass\n"
+    "flow_yaml": "version: \"1\"\nname: hello-agent\nsteps:\n  - id: greet\n    action:\n      type: core.log\n      params:\n        message: \"Hello from AutoFlow!\"\n    check:\n      type: core.always_true\n"
   }'
 
 # 2. 触发执行 Flow（支持直接传入 flow_yaml 或读取已保存流程）
 curl -X POST http://localhost:3001/api/v1/runs/execute \
   -H "Content-Type: application/json" \
-  --data "$(jq -n --rawfile f flows/hello-agent.flow.yaml '{flow_yaml:$f}')"
+  --data "$(jq -n --rawfile f flows/hello-agent.yaml '{flow_yaml:$f}')"
 
 # 3. 查询动态插件目录（获取所有已注册 Action / Check / Trigger 及其参数 Schema）
 curl -s http://localhost:3001/api/v1/plugins/catalog | jq .
@@ -89,20 +89,20 @@ curl -s http://localhost:3001/api/v1/plugins/catalog | jq .
 | `LOG_LEVEL` | `INFO` | 日志级别（`DEBUG`, `INFO`, `WARNING`, `ERROR`） |
 | `CORS_ORIGINS` | `*` | 允许的跨域来源，多个以逗号分隔 |
 | `VITE_API_PROXY_URL` | `http://localhost:3001` | 本地前端开发服务器 API 代理目标 |
-| `AUTOFLOW_SECRETS_KEY` | *(自动生成)* | AES-256-GCM 密钥保险箱主密钥 |
-| `DEEPSEEK_API_KEY` | *(空)* | `ai-deepseek` 总结插件 API 密钥 |
-| `ZHIHU_COOKIE` | *(空)* | `zhihu` 抓取插件 Cookie |
-| `KNOWFLOW_BASE_URL` | *(空)* | KnowFlow 知识库服务地址 |
+| `AUTOFLOW_SECRETS_KEY` | *(自动生成)* | AES-256-GCM 密钥保险箱主密钥（兼容旧别名 `VAULT_SECRET_KEY`） |
+| `WEBHOOK_SECRET` | *(空)* | `/api/v1/webhooks/*` 全局回退签名密钥 |
 | `MCP_ENABLED` | `true` | 是否挂载 `/mcp`（MCP Server） |
 | `MCP_TOKEN` | *(空)* | `/mcp` 的 Bearer 鉴权 Token，留空则不鉴权 |
-| `AUTOFLOW_AI_DRY_RUN` | *(空)* | 插件空跑测试开关（`1`/`true`/`on`） |
+| `FLOWS_DIR` | `./flows` | 服务端持久化 Flow YAML 存储目录 |
+
+具体插件的专属凭据与开关请在对应插件的 `config.yaml`（支持 `env:VAR` 引用）或密钥保险箱（`{{secrets.NAME}}`）中配置。
 
 </details>
 
 ### 文档导航
 
 - 📚 [文档中心](docs/index.md) · [架构说明](docs/architecture/index.md) · [路线图](docs/roadmap.md)
-- 🔌 [MCP 模块指南](docs/zh/modules/mcp.md) · [插件开发指南](plugin_manger/docs/index.md)
+- 🔌 [MCP 模块指南](docs/zh/modules/mcp.md) · [插件开发指南](docs/zh/plugin-dev-guide.md)
 - 🧪 [示例 Flow 集合](docs/examples/index.md)（`docs/examples/engine/` 覆盖全部引擎能力）
 
 > **安全提示**：`/api/v1/runs/execute` 可执行任意已注册插件动作（如 `openclaw.exec` 系统命令）。请勿将未配置鉴权的服务直接暴露到公网；生产部署请置于内网或带认证的反向代理网关之后。

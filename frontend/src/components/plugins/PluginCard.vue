@@ -13,17 +13,21 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { getPluginDescription } from '../../constants/plugins'
 import { useI18n } from '../../i18n'
 import type { Plugin } from '../../types/plugins'
 
-const { t } = useI18n()
+const { locale, t } = useI18n()
 
 const props = defineProps<{
   plugin: Plugin
 }>()
 
-const description = computed(() => getPluginDescription(props.plugin.name))
+const description = computed(() => {
+  if (locale.value === 'en') {
+    return props.plugin.description_en || props.plugin.description || ''
+  }
+  return props.plugin.description || props.plugin.description_en || ''
+})
 </script>
 
 <style scoped>

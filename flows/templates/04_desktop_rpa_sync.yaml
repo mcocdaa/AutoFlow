@@ -1,0 +1,33 @@
+id: hub-desktop-rpa
+name: desktop_rpa_sync
+title: "跨系统客户端与桌面 RPA 数据对齐"
+category: "桌面 RPA"
+author: "RPA Specialist"
+version: "1.0.0"
+description: "监控桌面客户端状态 → 提取业务窗口数据 → 执行格式校验 → 自动对齐入库"
+tags:
+  - rpa
+  - desktop
+  - sync
+  - automation
+yaml: |
+  version: "1"
+  name: desktop_rpa_sync
+  description: "跨系统桌面客户端数据捕获与自动对齐同步"
+  steps:
+    - id: check_client
+      name: "检查客户端运行状态"
+      action:
+        type: core.log
+        params:
+          message: "正在检查桌面客户端进程状态"
+    - id: extract_and_align
+      name: "数据捕获与校验对齐"
+      action:
+        type: dummy.echo
+        params:
+          result: "已采集 120 条记录并通过完整性校验"
+      check:
+        type: core.assert_truthy
+        params:
+          value: true

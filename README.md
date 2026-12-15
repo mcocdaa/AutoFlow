@@ -21,7 +21,7 @@
 
 ## ✨ Highlights
 
-- **Deterministic `Trigger → Action → Check` DAG Engine**: Execute declarative YAML workflows with retries, conditional branches (`when`), loops (`for_each`), and post-action assertions (`Check`).
+- **Deterministic `Trigger → Action → Check` DAG Engine**: Execute declarative YAML workflows with retries, conditional branches (`condition`), loops (`for_each`), and post-action assertions (`Check`).
 - **Interactive Step-by-Step Debugger & Replay**: Create persistent debug sessions to step, continue to breakpoints, inspect variables, and replay historical runs on demand.
 - **Unified Server Flow CRUD & Dynamic Plugin Catalog**: Shared `/api/v1/flows` storage and `/api/v1/plugins/catalog` schema introspection keep the visual DAG Canvas and AI agents 100% synchronized.
 - **Native MCP Server (`/mcp`) & OpenClaw Integration**: Expose flow discovery, execution, status polling, replay, and artifact retrieval directly to Claude Code, Cursor, and OpenClaw agents.
@@ -61,13 +61,13 @@ Create or update a flow via REST, execute it, or connect an MCP client to `/mcp`
 curl -X PUT http://localhost:3001/api/v1/flows/hello-agent \
   -H "Content-Type: application/json" \
   -d '{
-    "flow_yaml": "name: hello-agent\nsteps:\n  - id: greet\n    action: log\n    params:\n      message: \"Hello from AutoFlow!\"\n    check:\n      type: always_pass\n"
+    "flow_yaml": "version: \"1\"\nname: hello-agent\nsteps:\n  - id: greet\n    action:\n      type: core.log\n      params:\n        message: \"Hello from AutoFlow!\"\n    check:\n      type: core.always_true\n"
   }'
 
 # 2. Execute a Flow run (inline YAML or saved flow)
 curl -X POST http://localhost:3001/api/v1/runs/execute \
   -H "Content-Type: application/json" \
-  --data "$(jq -n --rawfile f flows/hello-agent.flow.yaml '{flow_yaml:$f}')"
+  --data "$(jq -n --rawfile f flows/hello-agent.yaml '{flow_yaml:$f}')"
 
 # 3. Inspect dynamic plugin catalog (Actions, Checks, Triggers & parameter schemas)
 curl -s http://localhost:3001/api/v1/plugins/catalog | jq .
@@ -89,13 +89,13 @@ All runtime settings live in `.env` (copied from `.env.example`):
 | `LOG_LEVEL` | `INFO` | Logging verbosity (`DEBUG`, `INFO`, `WARNING`, `ERROR`) |
 | `CORS_ORIGINS` | `*` | Allowed CORS origins (comma-separated) |
 | `VITE_API_PROXY_URL` | `http://localhost:3001` | Local frontend dev server proxy target |
-| `AUTOFLOW_SECRETS_KEY` | *(auto)* | Master key for AES-256-GCM Secrets Vault |
-| `DEEPSEEK_API_KEY` | *(empty)* | API key for the `ai-deepseek` summarization plugin |
-| `ZHIHU_COOKIE` | *(empty)* | Cookie for the `zhihu` scraper plugin |
-| `KNOWFLOW_BASE_URL` | *(empty)* | Base URL for KnowFlow knowledge base integration |
+| `AUTOFLOW_SECRETS_KEY` | *(auto)* | Master key for AES-256-GCM Secrets Vault (legacy alias: `VAULT_SECRET_KEY`) |
+| `WEBHOOK_SECRET` | *(empty)* | Global fallback secret for `/api/v1/webhooks/*` |
 | `MCP_ENABLED` | `true` | Mount the `/mcp` Model Context Protocol server |
 | `MCP_TOKEN` | *(empty)* | Optional Bearer token required for `/mcp` requests |
-| `AUTOFLOW_AI_DRY_RUN` | *(empty)* | Dry-run toggle (`1`/`true`/`on`) for AI/plugin actions |
+| `FLOWS_DIR` | `./flows` | Directory storing server-managed Flow YAML files |
+
+Plugin-specific credentials and toggles belong in each plugin's `config.yaml` (using `env:VAR` references) or the encrypted Secrets Vault (`{{secrets.NAME}}`).
 
 </details>
 

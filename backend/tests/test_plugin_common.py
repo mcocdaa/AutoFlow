@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from app.core.plugin import Plugin
 from app.core.registry import ActionContext, Registry
 from plugins.common.helpers import (
     is_truthy,
@@ -15,7 +16,6 @@ from plugins.common.helpers import (
     utc_now_iso,
     write_text,
 )
-from plugins.common.plugin import Plugin
 
 
 def _ctx(artifacts_dir: Path) -> ActionContext:

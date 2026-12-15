@@ -13,8 +13,9 @@ from pathlib import Path
 from typing import Any
 
 import yaml
+from app.core.plugin import Plugin
 from app.core.registry import Registry
-from app.core.setting_manager import setting_manager
+from app.core.settings import get_settings
 
 logger = logging.getLogger(__name__)
 
@@ -22,10 +23,7 @@ DEFAULT_PLUGINS_DIR = Path(__file__).resolve().parents[3] / "plugins"
 
 
 def _plugins_dir() -> Path:
-    configured = setting_manager.get("PLUGINS_DIR", "")
-    if configured:
-        return Path(configured)
-    return DEFAULT_PLUGINS_DIR
+    return get_settings().plugins_dir
 
 
 def _load_registry_entries(plugins_dir: Path) -> dict[str, dict[str, Any]]:
@@ -79,7 +77,7 @@ def _load_plugin_config(plugin_dir: Path) -> dict[str, Any] | None:
 def load_plugins(registry: Registry) -> None:
     """加载 plugins.yaml 中启用的插件,识别 PLUGIN (Plugin 子类) 完成注册
 
-    插件模块需暴露 PLUGIN = XxxPlugin (Plugin 子类),见 plugins/common/plugin.py。
+    插件模块需暴露 PLUGIN = XxxPlugin (Plugin 子类),见 app.core.plugin。
     handlers 为实例方法,由插件 __init__ 绑定到 self.actions/self.checks。
     单个插件加载失败不会影响其他插件,错误会记录到 registry。
     """
@@ -96,9 +94,6 @@ def load_plugins(registry: Registry) -> None:
     parent_dir = str(plugins_dir.parent)
     if parent_dir not in sys.path:
         sys.path.insert(0, parent_dir)
-
-    # 延迟导入:依赖上面 sys.path 注入仓库根目录后 plugins 包才可导入
-    from plugins.common.plugin import Plugin
 
     for key, entry in entries.items():
         path: Path = entry["path"]

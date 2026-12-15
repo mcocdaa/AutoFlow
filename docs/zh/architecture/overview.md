@@ -31,9 +31,13 @@ AutoFlow 按“框架运行时 + 多端客户端 + 插件扩展”拆分，核�
 - **幂等与去重**：建议以 TriggerDoc/Flow 版本 + 业务主键生成幂等键，避免重复执行。
 - **产物落盘**：关键步骤建议落盘截图/页面快照/原始响应，便于复现与追责。
 
-## 历史设计文档
+## 核心与插件单向边界
 
-以下为早期的总体设计说明书（偏“大而全”），后续将逐步把可落地的“规范/约定”拆分到 `docs/zh/specs/` 与 `docs/zh/modules/`：
+- **通用核心（`backend/app/`）**：仅包含 `Settings`、`Plugin` / `CatalogEntry` 基类、`Registry`、`RunSession`（线性与 DAG 分层执行）、`FlowStore`、`HubStore`、`SecretsVault`、REST `/api/v1/*` 与 `/mcp` Server，以及 `core.*` / `text.contains` 最小内置原语。
+- **插件层（`plugins/`）**：通过继承 `app.core.plugin.Plugin` 声明自身的 `description`、`actions`、`checks` 与 `action_catalog` / `check_catalog` 元数据，由 `plugin_loader` 根据 `plugins/plugins.yaml` 动态装配。
+- **机器守卫**：`backend/tests/test_architecture_guards.py` 以 AST 静态检查保证 `backend/app/` 零反向导入 `plugins.*`、零引入可选插件依赖（如 `pyautogui`）、零硬编码插件专属元数据。
+
+## 相关索引
 
 - 架构文档索引：[`../../architecture/index.md`](../../architecture/index.md)
-- 产品调研与演进架构白皮书：[`../../product_research_and_plan.md`](../../product_research_and_plan.md)
+- 插件开发指南：[`../plugin-dev-guide.md`](../plugin-dev-guide.md)

@@ -27,7 +27,7 @@ logger = logging.getLogger(__name__)
 
 # 预设高危敏感信息正则匹配模式
 SENSITIVE_PATTERNS: list[re.Pattern] = [
-    # 常见 API Key (OpenAI, DeepSeek, Claude, GitHub etc.)
+    # Common API key prefixes (sk-..., ghp_..., gho_...)
     re.compile(r"\b(sk-[a-zA-Z0-9]{20,})\b"),
     re.compile(r"\b(ghp_[a-zA-Z0-9]{20,})\b"),
     re.compile(r"\b(gho_[a-zA-Z0-9]{20,})\b"),
@@ -255,13 +255,18 @@ class SecretsVault:
 _vault_instance: SecretsVault | None = None
 
 
+def reset_secrets_vault() -> None:
+    global _vault_instance
+    _vault_instance = None
+
+
 def get_secrets_vault() -> SecretsVault:
     global _vault_instance
     if _vault_instance is None:
-        from app.core.setting_manager import setting_manager
+        from app.core.settings import get_settings
         from app.runtime import get_store
 
         data_dir = get_store().artifacts_dir / "vault"
-        master_key = str(setting_manager.get("VAULT_SECRET_KEY") or "")
+        master_key = get_settings().secrets_master_key
         _vault_instance = SecretsVault(data_dir, master_key=master_key or None)
     return _vault_instance

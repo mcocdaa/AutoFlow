@@ -1,10 +1,9 @@
 {
-  "name": "autoflow-desktop",
+  "name": "autoflow-web",
   "version": "1.2.1",
-  "main": "dist-electron/main.js",
   "scripts": {
     "dev": "vite",
-    "build": "vue-tsc && vite build && electron-builder",
+    "build": "vue-tsc && vite build",
     "build:web": "vue-tsc && vite build",
     "lint": "eslint src --max-warnings 0",
     "preview": "vite preview",
@@ -25,27 +24,15 @@
     "vue": "^3.5.46",
     "vue-router": "^5.5.1"
   },
-  "build": {
-    "appId": "com.autoflow.desktop",
-    "productName": "AutoFlow",
-    "files": [
-      "dist",
-      "dist-electron"
-    ]
-  },
   "devDependencies": {
     "@types/js-yaml": "^4.0.9",
     "@vitejs/plugin-vue": "^6.0.11",
     "@vue/eslint-config-typescript": "^14.9.0",
-    "electron": "^45.4.1",
-    "electron-builder": "^26.18.0",
     "eslint": "^10.15.0",
     "eslint-plugin-vue": "^10.12.1",
     "playwright": "^1.65.1",
     "typescript": "~5.9.3",
     "vite": "^8.3.8",
-    "vite-plugin-electron": "^1.2.0",
-    "vite-plugin-electron-renderer": "^1.0.0",
     "vue-tsc": "^3.3.14"
   }
 }

@@ -1,43 +1,46 @@
 # AutoFlow — Notes for Coding Agents
 
-本文件面向在 AutoFlow 仓库中工作的 AI Coding Agent。用户文档见 [README.md](README.md)，开发与规范详见 [docs/](docs/)。
+AutoFlow is the deterministic DAG execution and step-debugger engine (`Trigger -> Action -> Check`) for AI agent teams. User docs live in [README.md](README.md) / [README_CN.md](README_CN.md).
 
-## 1. Read First (必读指引)
+## Architecture & Key Pointers
 
-1. 先阅读 [通用规范文档](docs/rules/index.md)，包括 [code.md](docs/rules/code.md)（代码规范）、[api-spec.md](docs/rules/api-spec.md)（API 规范）、[docker.md](docs/rules/docker.md)（部署规范）与 [docs.md](docs/rules/docs.md)（文档规范）。
-2. AutoFlow 是面向 Agent 团队的确定性执行引擎（Flow: Trigger -> Action -> Check）。修改引擎核心行为时，必须阅读当前已有测试和 Flow 样例。
-3. 工作区存在未提交变动时，先确认目标文件无冲突，只暂存与本次任务直接相关的文件。
+- [docs/zh/architecture/overview.md](docs/zh/architecture/overview.md) — Runtime layering, core-vs-plugin isolation, and storage model.
+- [docs/zh/modules/runner.md](docs/zh/modules/runner.md) — `RunSession` linear/DAG execution, replay, time-travel `fork_from_run`, and step diff invariants.
+- [docs/zh/modules/mcp.md](docs/zh/modules/mcp.md) — Stateless Streamable HTTP `/mcp` server and tool surface.
+- [docs/zh/modules/secrets.md](docs/zh/modules/secrets.md) — AES-256-GCM Secrets Vault (`AUTOFLOW_SECRETS_KEY`), `{{secrets.*}}` injection, and output redaction.
+- [docs/en/plugin-dev-guide.md](docs/en/plugin-dev-guide.md) / [docs/zh/plugin-dev-guide.md](docs/zh/plugin-dev-guide.md) — `app.core.plugin.Plugin` ABI and self-describing `CatalogEntry` metadata.
+- [plugins/openclaw/openclaw_plugin/AGENTS.md](plugins/openclaw/openclaw_plugin/AGENTS.md) — OpenClaw bridge submodule rules and contract tests.
 
-## 2. Repository Rules & Constraints (核心契约与安全规则)
+## Hard Invariants
 
-- **单镜像全栈**：项目默认以单容器形态交付（多阶段构建前端页面，后端同端口暴露 Web 页面与 API）。
-- **统一脚本入口**：启动前后端或容器一律通过 `scripts/start.sh`（Docker 全栈或 local 模式），停止通过 `scripts/stop.sh`。
-- **敏感信息隔离**：绝不提交 `.env`、API Key（如 `DEEPSEEK_API_KEY`、`ZHIHU_COOKIE`）、运行历史和调试快照至 Git。
-- **API 契约**：接口遵循 `/api/v1/` 统一路由结构，支持路由自动扫描加载器；错误返回遵循统一标准结构。
+- **Unidirectional core -> plugin boundary**: `backend/app/` defines `Plugin`, `CatalogEntry`, `Registry`, `FlowStore`, `HubStore`, and built-in `core.*` / `text.contains` primitives. Core MUST NEVER import `plugins.*`, depend on optional plugin packages (e.g. `pyautogui`), or hardcode plugin-specific catalogs/URLs. Enforced by `backend/tests/test_architecture_guards.py`.
+- **Typed configuration & fail-fast boot**: Configuration lives in `backend/app/core/settings.py` (`Settings.from_env()`) with zero import-time CLI parsing or logging side effects. `backend/app/core/router_loader.py` MUST raise on broken router imports rather than swallowing errors.
+- **Strict FlowSpec schema**: `FlowSpec` / `StepSpec` use Pydantic `extra="forbid"`. Any Quick Start or skill YAML example MUST include `version: "1"`, step `id`, and structured `action: { type, params }`.
+- **Single-source storage & honest templates**: REST `/api/v1/flows` and MCP flow tools share `app.runtime.storage.flow_store`; Flow Hub loads templates from `flows/templates/` via `app.runtime.storage.hub_store` without fabricated install counts or ratings.
+- **Secrets & hygiene**: Vault master key env var is `AUTOFLOW_SECRETS_KEY` (legacy fallback `VAULT_SECRET_KEY`). Never commit `.env`, credentials, host-local paths, or mirror URLs in lockfiles (`env -u UV_DEFAULT_INDEX uv lock`).
+- **Single-image web + API**: Web UI and FastAPI ship together via `backend/Dockerfile` (`:3000` in container, `:3001` default host port; local Vite dev server runs on `:5180`).
 
-## 3. Essential Commands (核心研发命令)
+## Essential Commands
 
 ```bash
-# 后端测试与检查
-cd backend
-poetry run pytest                      # 单元测试 (150+ 项)
-poetry run ruff check app ../plugins   # 代码静态检查与导入排序
-poetry run ruff format --check app     # 代码格式检查
+# Backend checks & tests (from repo root, single uv workspace)
+uv sync --frozen
+uv run --frozen ruff check backend/app backend/tests plugins
+uv run --frozen ruff format --check backend/app backend/tests plugins
+uv run --frozen pytest -q
 
-# 前端开发与构建
-cd ../frontend
-npm run lint                           # ESLint 检查
-npm run build                          # 前端构建验证
+# Frontend checks & web build
+cd frontend && npm run lint && npm run build:web
 
-# 服务启动
-cd ..
-./scripts/start.sh                     # Docker 全栈启动
-./scripts/start.sh local all           # 本地双进程启动 (前端 5173 + 后端 3001)
+# Unified check script & local/Docker launch
+./scripts/check.sh
+./scripts/start.sh                  # Docker full-stack (:3001)
+./scripts/start.sh local all        # Local backend (:3001) + frontend (:5180)
 ```
 
-## 4. Verification Checklist (提交前自检)
+## Pre-Commit Checklist
 
-- [ ] 后端 pytest 测试套件全绿
-- [ ] 代码通过 Ruff 检查与格式化要求
-- [ ] 前端构建 `npm run build` 无编译与类型错误
-- [ ] 若增删环境变量或接口，已同步更新 `.env.example` 与相关文档
+- [ ] `uv run ruff check backend/app backend/tests plugins` and `ruff format --check` pass
+- [ ] `uv run pytest -q` passes (including architecture, README Quick Start schema, and host-path guards)
+- [ ] `cd frontend && npm run lint && npm run build:web` passes
+- [ ] Env var or API changes are reflected in `.env.example`, `README*.md`, and `docs/`

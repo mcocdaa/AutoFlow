@@ -3,7 +3,7 @@ import { defineConfigWithVueTs, vueTsConfigs } from '@vue/eslint-config-typescri
 
 export default defineConfigWithVueTs(
   {
-    ignores: ['dist/**', 'dist-electron/**', 'node_modules/**'],
+    ignores: ['dist/**', 'node_modules/**'],
   },
   pluginVue.configs['flat/essential'],
   vueTsConfigs.recommended,

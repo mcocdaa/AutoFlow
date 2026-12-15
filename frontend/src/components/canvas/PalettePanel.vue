@@ -99,6 +99,8 @@ export interface ComponentItem {
   type: string
   label: string
   desc: string
+  label_en?: string
+  desc_en?: string
   icon: string
   category: string
   kind?: 'action' | 'check'
@@ -120,6 +122,8 @@ const emit = defineEmits<{
 
 const searchQuery = ref('')
 
+// Minimal offline fallback containing built-in core primitives only;
+// all plugin capabilities are loaded dynamically from /api/v1/plugins/catalog.
 const DEFAULT_COMPONENT_GROUPS: ComponentGroup[] = [
   {
     id: 'core',
@@ -128,89 +132,24 @@ const DEFAULT_COMPONENT_GROUPS: ComponentGroup[] = [
       {
         type: 'core.log',
         label: '输出日志',
+        label_en: 'Log Output',
         desc: '在执行日志中记录调试信息',
+        desc_en: 'Write structured debug info to run logs',
         icon: 'file-text',
         category: 'core',
+        kind: 'action',
         defaultParams: { message: 'Processing flow step...' },
       },
       {
-        type: 'dummy.echo',
-        label: '数据回显',
-        desc: '原样回显输入数据或构造结构化结果',
-        icon: 'code',
-        category: 'dummy',
-        defaultParams: { message: 'hello' },
-      },
-      {
-        type: 'openclaw.http_request',
-        label: 'HTTP 请求',
-        desc: '向外部 REST API 发起 GET/POST 请求',
-        icon: 'global',
+        type: 'core.sleep',
+        label: '延时等待',
+        label_en: 'Sleep Delay',
+        desc: '暂停流程执行指定秒数',
+        desc_en: 'Pause workflow execution for N seconds',
+        icon: 'clock',
         category: 'core',
-        defaultParams: { url: 'https://api.example.com', method: 'GET' },
-      },
-      {
-        type: 'openclaw.exec',
-        label: '命令执行',
-        desc: '执行本地 Bash 脚本或系统指令',
-        icon: 'terminal',
-        category: 'core',
-        defaultParams: { command: 'echo "hello from shell"' },
-      },
-    ],
-  },
-  {
-    id: 'ai',
-    icon: 'robot',
-    items: [
-      {
-        type: 'ai.deepseek_summarize',
-        label: 'DeepSeek 推理',
-        desc: '调用大模型进行智能摘要与信息提取',
-        icon: 'bulb',
-        category: 'ai',
-        defaultParams: { input: '请精炼以下要点: {{input}}', dry_run: true },
-      },
-      {
-        type: 'zhihu.fetch_answer',
-        label: '知乎回答采集',
-        desc: '拉取知乎指定问题回答正文内容',
-        icon: 'read',
-        category: 'scraper',
-        defaultParams: {
-          url: 'https://www.zhihu.com/question/784489052/answer/1946200783080125276',
-          dry_run: true,
-        },
-      },
-      {
-        type: 'openclaw.knowflow_record',
-        label: 'KnowFlow 归档',
-        desc: '将流程结果沉淀至 KnowFlow 知识库',
-        icon: 'database',
-        category: 'scraper',
-        defaultParams: { name: 'digest_report', project_id: 'default' },
-      },
-    ],
-  },
-  {
-    id: 'desktop',
-    icon: 'desktop',
-    items: [
-      {
-        type: 'desktop.click',
-        label: '模拟鼠标点击',
-        desc: '控制桌面鼠标在指定坐标点击',
-        icon: 'aim',
-        category: 'desktop',
-        defaultParams: { x: 500, y: 300, dry_run: true },
-      },
-      {
-        type: 'desktop.screenshot',
-        label: '屏幕截屏',
-        desc: '截取当前桌面屏幕保存为产物',
-        icon: 'camera',
-        category: 'desktop',
-        defaultParams: { name: 'screenshot.png', dry_run: true },
+        kind: 'action',
+        defaultParams: { seconds: 1 },
       },
     ],
   },
@@ -221,41 +160,56 @@ const DEFAULT_COMPONENT_GROUPS: ComponentGroup[] = [
       {
         type: 'core.assert_truthy',
         label: '真值断言',
+        label_en: 'Assert Truthy',
         desc: '强校验 Action 输出必须为真',
+        desc_en: 'Verify action output evaluates to truthy',
         icon: 'check-circle',
         category: 'check',
+        kind: 'check',
         defaultParams: { value: true },
       },
       {
         type: 'core.assert_status',
         label: '状态码断言',
+        label_en: 'Assert HTTP Status',
         desc: '校验 HTTP 请求状态码为 200/201',
+        desc_en: 'Verify HTTP response status code is 200/201',
         icon: 'safety',
         category: 'check',
+        kind: 'check',
         defaultParams: { expected_status: 200 },
       },
       {
         type: 'core.assert_equals',
         label: '相等断言',
+        label_en: 'Assert Equals',
         desc: '强校验输出或字段等于期望值',
+        desc_en: 'Verify output field equals expected value',
         icon: 'diff',
         category: 'check',
+        kind: 'check',
         defaultParams: { actual: '{{input}}', expected: 'ok' },
       },
       {
         type: 'text.contains',
         label: '文本包含断言',
+        label_en: 'Text Contains',
         desc: '校验输出文本包含指定关键字',
+        desc_en: 'Verify output text contains target keyword',
         icon: 'search',
         category: 'check',
+        kind: 'check',
         defaultParams: { needle: 'ok' },
       },
       {
         type: 'core.always_true',
         label: '恒真断言',
+        label_en: 'Always True',
         desc: '始终通过的占位校验断言',
+        desc_en: 'Placeholder assertion that always passes',
         icon: 'check',
         category: 'check',
+        kind: 'check',
         defaultParams: {},
       },
     ],
@@ -305,9 +259,9 @@ function resolveItemIcon(item: ComponentItem): Component {
   if (item.kind === 'check' || item.category === 'check') {
     return SafetyCertificateOutlined
   }
-  if (item.type.startsWith('desktop.')) return DesktopOutlined
-  if (item.type.startsWith('ai.')) return BulbOutlined
-  if (item.type.startsWith('zhihu.') || item.type.startsWith('openclaw.')) return GlobalOutlined
+  if (item.category === 'desktop') return DesktopOutlined
+  if (item.category === 'ai') return BulbOutlined
+  if (item.category === 'scraper') return GlobalOutlined
   return CodeOutlined
 }
 
@@ -322,42 +276,38 @@ function resolveGroupId(item: PluginCatalogItem): GroupId {
   if (item.kind === 'check' || item.category === 'check') {
     return 'check'
   }
-  if (item.category === 'desktop' || item.type.startsWith('desktop.')) {
+  if (item.category === 'desktop') {
     return 'desktop'
   }
-  if (
-    item.category === 'ai' ||
-    item.category === 'scraper' ||
-    item.type.startsWith('ai.') ||
-    item.type.startsWith('zhihu.')
-  ) {
+  if (item.category === 'ai' || item.category === 'scraper') {
     return 'ai'
   }
   return 'core'
 }
 
 function localizeItem(item: ComponentItem): ComponentItem {
-  const i18nMeta = COMPONENT_I18N[item.type]?.[locale.value]
-  const defaultParams =
-    locale.value === 'en' && item.type === 'ai.deepseek_summarize'
-      ? { ...item.defaultParams, input: 'Summarize the following points: {{input}}' }
-      : item.defaultParams
-  if (i18nMeta) {
-    return {
-      ...item,
-      label: i18nMeta.label,
-      desc: i18nMeta.desc,
-      defaultParams,
-    }
-  }
   if (locale.value === 'en') {
+    if (item.label_en || item.desc_en) {
+      return {
+        ...item,
+        label: item.label_en || item.label,
+        desc: item.desc_en || item.desc,
+      }
+    }
+    const i18nMeta = COMPONENT_I18N[item.type]?.en
+    if (i18nMeta) {
+      return {
+        ...item,
+        label: i18nMeta.label,
+        desc: i18nMeta.desc,
+      }
+    }
     return {
       ...item,
       desc:
         item.kind === 'check' || item.category === 'check'
           ? t('palette.dynamicCheckDesc', { type: item.type })
           : t('palette.dynamicActionDesc', { type: item.type }),
-      defaultParams,
     }
   }
   return item
@@ -366,12 +316,12 @@ function localizeItem(item: ComponentItem): ComponentItem {
 const loadPluginCatalog = async () => {
   try {
     const res = await getPluginCatalog()
-    const groups = componentGroups.value.map((g) => ({
-      ...g,
-      items: [...g.items],
-    }))
+    const groupOrder: GroupId[] = ['core', 'ai', 'desktop', 'check']
+    const groupsById = new Map<GroupId, ComponentGroup>()
+    for (const id of groupOrder) {
+      groupsById.set(id, { id, icon: id, items: [] })
+    }
     const existingTypes = new Set<string>()
-    groups.forEach((g) => g.items.forEach((i) => existingTypes.add(i.type)))
 
     const catalogItems: PluginCatalogItem[] = [...(res.catalog || [])]
     for (const actionType of res.actions || []) {
@@ -380,6 +330,7 @@ const loadPluginCatalog = async () => {
           type: actionType,
           label: actionType.split('.').pop() || actionType,
           desc: `动态注册动作插件: ${actionType}`,
+          desc_en: `Registered action: ${actionType}`,
           icon: 'api',
           category: actionType.split('.')[0] || 'core',
           kind: 'action',
@@ -393,6 +344,7 @@ const loadPluginCatalog = async () => {
           type: checkType,
           label: checkType.split('.').pop() || checkType,
           desc: `动态注册校验断言: ${checkType}`,
+          desc_en: `Registered check: ${checkType}`,
           icon: 'safety',
           category: 'check',
           kind: 'check',
@@ -404,15 +356,13 @@ const loadPluginCatalog = async () => {
     for (const catItem of catalogItems) {
       if (existingTypes.has(catItem.type)) continue
       const targetGroupId = resolveGroupId(catItem)
-      let group = groups.find((g) => g.id === targetGroupId)
-      if (!group) {
-        group = { id: targetGroupId, icon: 'api', items: [] }
-        groups.push(group)
-      }
+      const group = groupsById.get(targetGroupId)!
       group.items.push({
         type: catItem.type,
         label: catItem.label,
+        label_en: catItem.label_en,
         desc: catItem.desc,
+        desc_en: catItem.desc_en,
         icon: catItem.icon || 'api',
         category: catItem.kind === 'check' ? 'check' : catItem.category,
         kind: catItem.kind,
@@ -421,9 +371,14 @@ const loadPluginCatalog = async () => {
       existingTypes.add(catItem.type)
     }
 
-    componentGroups.value = groups
+    const populated = groupOrder
+      .map((id) => groupsById.get(id)!)
+      .filter((g) => g.items.length > 0)
+    if (populated.length > 0) {
+      componentGroups.value = populated
+    }
   } catch {
-    // 离线或接口不可用时回退至默认组件列表
+    // 离线或接口不可用时回退至最小内置组件列表
   }
 }
 

@@ -111,11 +111,9 @@ def test_cron_api(client: TestClient):
 
 
 def test_webhook_trigger_with_hmac(client: TestClient, tmp_path: Path, monkeypatch):
-    from app.core.setting_manager import setting_manager
-
     flows_dir = tmp_path / "flows"
     flows_dir.mkdir(parents=True, exist_ok=True)
-    monkeypatch.setitem(setting_manager.config, "FLOWS_DIR", str(flows_dir))
+    monkeypatch.setenv("FLOWS_DIR", str(flows_dir))
 
     secret_token = "test-webhook-secret"
     # 1. 配置了 webhook_enabled=true 与 webhook_token 的流程
