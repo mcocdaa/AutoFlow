@@ -49,7 +49,8 @@
                 type="text"
                 size="small"
                 class="add-btn"
-                :title="t('palette.addToCanvas')"
+                :aria-label="t('palette.addToCanvas')"
+                v-tooltip="t('palette.addToCanvas')"
                 @click.stop="emit('add-node', item)"
               >
                 +
@@ -485,6 +486,7 @@ const onDragStart = (event: DragEvent, item: ComponentItem) => {
 .group-count {
   margin-left: auto;
   font-size: 10px;
+  font-variant-numeric: tabular-nums;
   background: #f1f5f9;
   color: #94a3b8;
   padding: 1px 6px;

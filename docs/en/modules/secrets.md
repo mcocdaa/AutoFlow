@@ -1,5 +1,7 @@
 # Secrets Vault & Credential Management
 
+> Status: active | Authority: user-approved
+
 Credentials (API keys, cookies, tokens, passwords) must never be written in plaintext inside Flow YAML or committed to git. AutoFlow supports two layers:
 
 1. **AES-256-GCM Secrets Vault** (`backend/app/core/secrets_vault.py`, `/api/v1/secrets`):

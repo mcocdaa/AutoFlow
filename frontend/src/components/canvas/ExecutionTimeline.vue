@@ -24,7 +24,7 @@
         <div class="row-label">
           <span class="step-idx">{{ idx + 1 }}.</span>
           <span class="step-id af-mono">{{ step.step_id }}</span>
-          <span v-if="step.isBottleneck" class="bottleneck-tag" :title="t('timeline.bottleneckTitle')">
+          <span v-if="step.isBottleneck" class="bottleneck-tag" v-tooltip="t('timeline.bottleneckTitle')">
             <ThunderboltOutlined /> {{ t('timeline.bottleneckTag', { pct: step.percentOfTotal }) }}
           </span>
         </div>
@@ -177,6 +177,7 @@ const processedSteps = computed(() => {
 .meta-value {
   color: #0f172a;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .waterfall-chart {
@@ -212,6 +213,7 @@ const processedSteps = computed(() => {
   font-size: 11px;
   color: #94a3b8;
   width: 16px;
+  font-variant-numeric: tabular-nums;
 }
 
 .step-id {
@@ -268,6 +270,7 @@ const processedSteps = computed(() => {
 .bar-duration {
   font-size: 10px;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
   color: #ffffff;
   white-space: nowrap;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);

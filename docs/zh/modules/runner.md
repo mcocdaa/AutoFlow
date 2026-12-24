@@ -7,6 +7,8 @@ version: "2.1"
 
 # Runner（执行器）
 
+> Status: active | Authority: mixed (Part I user-approved; Part II ai-derived)
+
 执行器负责把 Flow 解析为一次可追踪的执行实例（Run），驱动 Step 执行、校验、重试、产物收集与 hooks。
 
 ## 结构

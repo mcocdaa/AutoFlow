@@ -7,6 +7,8 @@ version: "2.0"
 
 # Plugin SDK 规范（框架级）
 
+> Status: active | Authority: mixed (Part I user-approved; Part II ai-derived)
+
 本文档定义 AutoFlow 的插件扩展边界：插件如何声明能力、如何被加载、如何扩展 Action/Check，以及如何进行最小权限的安全控制。
 
 插件的业务说明与实现细节应放在各插件目录内（例如 `plugins/<plugin>/README.md`），不写进 `docs/`；插件开发的操作性指南见 `docs/zh/plugin-dev-guide.md`。

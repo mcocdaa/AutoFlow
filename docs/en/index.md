@@ -7,16 +7,13 @@ version: "1.0"
 
 # English Docs
 
-AutoFlow English framework documentation.
+AutoFlow English framework documentation. For canonical architecture, Runner, and Flow specifications, see [docs/README.md](../README.md) and [docs/zh/](../zh/index.md).
 
-## 文件列表
+## Files
 
 - [plugin-dev-guide](plugin-dev-guide.md): Plugin development guide
 
-## 子目录
+## Subdirectories
 
-- [specs](specs/index.md): Specifications
-- [modules](modules/index.md): Modules
-- [backend](backend/index.md): Backend
-- [frontend](frontend/index.md): Frontend
-- [architecture](architecture/index.md): Architecture
+- [modules](modules/index.md): MCP & Secrets modules
+- [frontend](frontend/index.md): Frontend overview

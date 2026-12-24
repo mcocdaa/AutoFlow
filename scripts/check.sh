@@ -5,6 +5,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
 
 cd "$PROJECT_ROOT"
+echo "==> [AutoFlow] Docs architecture guard..."
+python3 scripts/check_docs_architecture.py
 echo "==> [AutoFlow] Backend ruff check..."
 uv run --frozen ruff check backend/app backend/tests plugins
 echo "==> [AutoFlow] Backend ruff format check..."

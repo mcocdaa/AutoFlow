@@ -36,15 +36,19 @@
           </template>
         </a-table-column>
         <a-table-column :title="t('runs.col.startedAt')" width="200">
-          <template #default="{ record }">{{ formatTime(record.started_at) }}</template>
+          <template #default="{ record }">
+            <span class="af-tabular">{{ formatTime(record.started_at) }}</span>
+          </template>
         </a-table-column>
         <a-table-column :title="t('runs.col.duration')" width="110">
           <template #default="{ record }">
-            {{ record.duration_ms !== null ? record.duration_ms + ' ms' : '—' }}
+            <span class="af-tabular">{{ record.duration_ms !== null ? record.duration_ms + ' ms' : '—' }}</span>
           </template>
         </a-table-column>
         <a-table-column :title="t('runs.col.steps')" width="80">
-          <template #default="{ record }">{{ record.steps.length }}</template>
+          <template #default="{ record }">
+            <span class="af-tabular">{{ record.steps.length }}</span>
+          </template>
         </a-table-column>
         <a-table-column :title="t('runs.col.actions')" width="150">
           <template #default="{ record }">

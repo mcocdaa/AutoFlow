@@ -113,15 +113,18 @@
                 }"
                 @click="selectedStepId = info.id"
               >
-                <a-tooltip :title="breakpoints.has(info.id) ? t('debug.removeBp') : t('debug.setBp')">
-                  <span
-                    class="breakpoint"
-                    :class="{ 'is-active': breakpoints.has(info.id) }"
-                    @click.stop="toggleBreakpoint(info.id)"
-                  >
-                    <BugOutlined />
-                  </span>
-                </a-tooltip>
+                <span
+                  class="breakpoint"
+                  :class="{ 'is-active': breakpoints.has(info.id) }"
+                  role="button"
+                  tabindex="0"
+                  :aria-label="breakpoints.has(info.id) ? t('debug.removeBp') : t('debug.setBp')"
+                  v-tooltip="breakpoints.has(info.id) ? t('debug.removeBp') : t('debug.setBp')"
+                  @click.stop="toggleBreakpoint(info.id)"
+                  @keydown.enter.stop="toggleBreakpoint(info.id)"
+                >
+                  <BugOutlined />
+                </span>
                 <span class="step-status" :class="'is-' + stepStatus(info.id)"></span>
                 <span class="step-id af-mono">{{ info.id }}</span>
                 <span v-if="info.name" class="step-name">{{ displayStepName(info.name) }}</span>
@@ -588,6 +591,7 @@ onMounted(async () => {
 .step-duration {
   margin-left: auto;
   font-size: 12px;
+  font-variant-numeric: tabular-nums;
   color: var(--flow-text-secondary);
 }
 
@@ -631,6 +635,7 @@ onMounted(async () => {
 }
 
 .iteration-duration {
+  font-variant-numeric: tabular-nums;
   color: var(--flow-text-secondary);
 }
 
@@ -699,6 +704,7 @@ onMounted(async () => {
 
 .hook-duration {
   margin-left: auto;
+  font-variant-numeric: tabular-nums;
   color: var(--flow-text-secondary);
 }
 

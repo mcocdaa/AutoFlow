@@ -11,5 +11,5 @@ version: "1.0"
 
 ## 文件列表
 
-- [中文架构总览](../zh/architecture/overview.md): 架构总览（中文）
-- [Architecture Overview (EN)](../en/architecture/overview.md): Architecture overview (English)
+- [文档与决策总账](../README.md): User-approved anchors & active docs routing
+- [中文架构总览](../zh/architecture/overview.md): 架构总览（规范版本）

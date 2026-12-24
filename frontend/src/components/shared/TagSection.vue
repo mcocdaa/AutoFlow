@@ -30,7 +30,7 @@
               :key="item"
               :color="tagColor"
               class="item-tag"
-              :title="t('common.clickToCopy')"
+              v-tooltip="t('common.clickToCopy')"
               @click="emit('copy', item)"
             >
               {{ item }}

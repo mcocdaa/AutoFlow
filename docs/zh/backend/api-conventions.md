@@ -1,5 +1,7 @@
 # 后端 API 约定（框架级）
 
+> Status: active | Authority: ai-derived
+
 本文档定义框架级 API 的通用约定，避免各模块/插件各写一套风格。
 
 ## 基本约定

@@ -7,6 +7,8 @@ version: "2.0"
 
 # AutoFlow 插件开发指南
 
+> Status: active | Authority: ai-derived
+
 本文档是 AutoFlow 插件开发的完整指南，针对团队内部开发者。通读本文档即可掌握插件开发的核心概念。
 
 ## 目录

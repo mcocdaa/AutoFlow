@@ -329,6 +329,7 @@ const artifactUrl = (path: string): string =>
 
 .meta-value {
   font-size: 13px;
+  font-variant-numeric: tabular-nums;
   color: var(--flow-text-primary);
   word-break: break-all;
 }
@@ -365,6 +366,7 @@ const artifactUrl = (path: string): string =>
 .hook-duration {
   margin-left: auto;
   font-size: 12px;
+  font-variant-numeric: tabular-nums;
   color: var(--flow-text-secondary);
 }
 
@@ -430,6 +432,7 @@ const artifactUrl = (path: string): string =>
 .step-duration {
   margin-left: auto;
   font-size: 12px;
+  font-variant-numeric: tabular-nums;
   color: var(--flow-text-secondary);
 }
 
@@ -494,6 +497,7 @@ const artifactUrl = (path: string): string =>
 
 .iteration-duration {
   font-size: 12px;
+  font-variant-numeric: tabular-nums;
   color: var(--flow-text-secondary);
 }
 

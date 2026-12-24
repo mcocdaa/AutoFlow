@@ -155,6 +155,7 @@ const formatOutput = (value: unknown): string => {
 
 .summary-meta {
   font-size: 12px;
+  font-variant-numeric: tabular-nums;
   color: var(--flow-text-secondary);
 }
 
