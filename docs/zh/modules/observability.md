@@ -1,5 +1,7 @@
 # 可观测性（日志与产物）
 
+> Status: active | Authority: ai-derived
+
 框架约定 Runner 的每次执行都应具备可追踪性：能回答“跑了什么、跑到哪、为什么失败、产物在哪里”。
 
 ## 日志

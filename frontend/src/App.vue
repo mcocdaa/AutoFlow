@@ -19,7 +19,6 @@
           </svg>
           <div class="logo-text">
             <span class="logo-title">AutoFlow</span>
-            <span class="logo-subtitle">{{ t('app.subtitle') }}</span>
           </div>
         </div>
         <div class="header-actions">
@@ -82,7 +81,13 @@
             </a-menu-item>
           </a-menu>
           <div class="sider-footer">
-            <a-button type="text" class="collapse-trigger" @click="collapsed = !collapsed">
+            <a-button
+              type="text"
+              class="collapse-trigger"
+              :aria-label="collapsed ? (locale === 'zh' ? '展开侧边栏' : 'Expand sidebar') : (locale === 'zh' ? '收起侧边栏' : 'Collapse sidebar')"
+              v-tooltip="collapsed ? (locale === 'zh' ? '展开侧边栏' : 'Expand sidebar') : (locale === 'zh' ? '收起侧边栏' : 'Collapse sidebar')"
+              @click="collapsed = !collapsed"
+            >
               <template #icon>
                 <MenuUnfoldOutlined v-if="collapsed" />
                 <MenuFoldOutlined v-else />
@@ -177,11 +182,6 @@ const navigateToRunFlow = () => {
   font-weight: 650;
   letter-spacing: 0.2px;
   color: var(--flow-text-title);
-}
-
-.logo-subtitle {
-  font-size: 12px;
-  color: var(--flow-text-secondary);
 }
 
 .header-actions {

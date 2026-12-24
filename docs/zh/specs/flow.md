@@ -1,12 +1,19 @@
 # Flow 规范
 
+> Status: active | Authority: mixed (Part I user-approved; Part II ai-derived)
+
 本文档定义 AutoFlow 的 Flow（流程）数据结构与最小运行语义，用于在不同端（桌面/移动/后端）之间保持一致的“可执行契约”。
 
-## 设计目标
+## Part I: User Design
 
-- **可版本化**：Flow 文件可作为资产存储与回滚
-- **可扩展**：Action/Check 可由插件扩展，不修改核心解析器
-- **可观测**：每个 Step 有稳定的标识，便于日志/产物关联
+以下为核心绑定约束（`Authority: user-approved`）：
+
+- **严格 Schema 校验**：`FlowSpec` / `StepSpec` 启用 Pydantic `extra="forbid"`；任何示例、模板或 Skill YAML 必须包含 `version`（如 `"1"`）、`name`、`steps`，每步包含唯一 `id` 与结构化 `action: { type, params }`。
+- **可版本化**：Flow 文件可作为资产存储与回滚。
+- **可扩展**：Action/Check 可由插件扩展，不修改核心解析器。
+- **可观测**：每个 Step 有稳定的标识，便于日志/产物关联。
+
+## Part II: AI-Derived Implementation
 
 ## 基本结构（YAML）
 

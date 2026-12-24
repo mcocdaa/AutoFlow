@@ -11,6 +11,7 @@
               class="flow-name-input"
               :placeholder="t('canvas.flowNamePlaceholder')"
               @change="syncCanvasToYaml"
+              @keydown.enter="onMetaInputEnter"
             />
           </div>
           <input
@@ -18,6 +19,7 @@
             class="flow-desc-input"
             :placeholder="t('canvas.flowDescPlaceholder')"
             @change="syncCanvasToYaml"
+            @keydown.enter="onMetaInputEnter"
           />
         </div>
       </div>
@@ -172,7 +174,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { message } from 'ant-design-vue'
 import {
@@ -198,6 +200,7 @@ import {
   getFlowExampleLabel,
 } from '../constants/flow-examples'
 import { localizeFlowYaml, useI18n } from '../i18n'
+import { isEditableTarget, isImeComposing } from '../utils/ime'
 import type { FlowNodeData, FlowSpec, StepSpec } from '../types/flow'
 import type { RunStepResult } from '../types/runs'
 import type { ComponentItem } from '../components/canvas/PalettePanel.vue'
@@ -761,6 +764,23 @@ watch(locale, (newLocale) => {
   parseYamlToCanvas(yamlCode.value, true)
 })
 
+const onMetaInputEnter = (event: KeyboardEvent) => {
+  if (isImeComposing(event)) return
+  ;(event.target as HTMLInputElement | null)?.blur()
+}
+
+const handleCanvasKeydown = (event: KeyboardEvent) => {
+  if (isImeComposing(event) || isEditableTarget(event.target)) return
+  if (event.key === 'Escape' && selectedNodeId.value) {
+    selectedNodeId.value = null
+    return
+  }
+  if ((event.key === 'Delete' || event.key === 'Backspace') && selectedNodeId.value) {
+    event.preventDefault()
+    deleteStep(selectedNodeId.value)
+  }
+}
+
 onMounted(() => {
   const pendingYaml = sessionStorage.getItem('autoflow_canvas_yaml')
   if (pendingYaml) {
@@ -770,7 +790,12 @@ onMounted(() => {
   }
   parseYamlToCanvas(yamlCode.value)
   loadServerFlows()
+  window.addEventListener('keydown', handleCanvasKeydown)
   setTimeout(() => fitView({ padding: 0.2 }), 150)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', handleCanvasKeydown)
 })
 </script>
 

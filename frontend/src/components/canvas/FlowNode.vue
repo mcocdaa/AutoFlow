@@ -33,16 +33,16 @@
       </div>
 
       <div class="extra-badges">
-        <span v-if="data.step.condition" class="badge-tag badge-condition" :title="t('node.conditionTitle')">
+        <span v-if="data.step.condition" class="badge-tag badge-condition" v-tooltip="t('node.conditionTitle')">
           <BranchesOutlined class="badge-icon" /> if
         </span>
-        <span v-if="data.step.for_each" class="badge-tag badge-loop" :title="t('node.loopTitle')">
+        <span v-if="data.step.for_each" class="badge-tag badge-loop" v-tooltip="t('node.loopTitle')">
           <RetweetOutlined class="badge-icon" /> loop
         </span>
-        <span v-if="data.step.retry && data.step.retry.attempts > 0" class="badge-tag badge-retry" :title="t('node.retryTitle')">
+        <span v-if="data.step.retry && data.step.retry.attempts > 0" class="badge-tag badge-retry" v-tooltip="t('node.retryTitle')">
           <SyncOutlined class="badge-icon" /> x{{ data.step.retry.attempts }}
         </span>
-        <span v-if="data.step.output_var" class="badge-tag badge-var" :title="t('node.outputVarTitle')">
+        <span v-if="data.step.output_var" class="badge-tag badge-var" v-tooltip="t('node.outputVarTitle')">
           <CodeOutlined class="badge-icon" /> ${{ data.step.output_var }}
         </span>
       </div>
@@ -207,6 +207,7 @@ const actionCategoryIcon = computed<Component>(() => {
   color: #475569;
   font-size: 11px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
   border-radius: 6px;
 }
 
@@ -369,6 +370,7 @@ const actionCategoryIcon = computed<Component>(() => {
 .metric-duration {
   color: #64748b;
   font-family: monospace;
+  font-variant-numeric: tabular-nums;
 }
 
 .metric-check {

@@ -204,6 +204,34 @@ export const FDS_CSS_VARS = `
     font-family: var(--flow-font-mono);
   }
 
+  .af-tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .af-popover-tooltip {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    padding: 5px 9px;
+    max-width: 280px;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 6px;
+    background: #0f172a;
+    color: #f8fafc;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.4;
+    white-space: pre-wrap;
+    word-break: break-word;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.22);
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  .af-popover-tooltip:not(:popover-open):not([data-open="true"]) {
+    display: none;
+  }
+
   ::-webkit-scrollbar {
     width: 8px;
     height: 8px;

@@ -7,6 +7,8 @@ version: "1.0"
 
 # 路线图
 
+> Status: active | Authority: ai-derived
+
 按"框架能力"与"插件落地"拆分，逐步交付可用闭环。
 
 ## 0. 框架必备能力（优先级从高到低）

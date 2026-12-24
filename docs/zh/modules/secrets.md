@@ -1,5 +1,7 @@
 # Secrets（敏感信息管理）
 
+> Status: active | Authority: user-approved
+
 任何凭证（Cookie / Token / API Key / 密码）不得明文写入 Flow YAML 或提交至 Git。AutoFlow 提供两层机制管理敏感凭据：
 
 ## 1. AES-256-GCM 密钥保险箱（Secrets Vault）

@@ -96,16 +96,16 @@
             <div class="key-cell">
               <KeyOutlined class="key-icon" />
               <span class="key-name">{{ record.key }}</span>
-              <a-tooltip :title="t('secrets.copyMacroTip')">
-                <a-button
-                  type="text"
-                  size="small"
-                  class="quick-copy-btn"
-                  @click="copyReference(record.key)"
-                >
-                  <CopyOutlined />
-                </a-button>
-              </a-tooltip>
+              <a-button
+                type="text"
+                size="small"
+                class="quick-copy-btn"
+                :aria-label="t('secrets.copyMacroTip')"
+                v-tooltip="t('secrets.copyMacroTip')"
+                @click="copyReference(record.key)"
+              >
+                <CopyOutlined />
+              </a-button>
             </div>
           </template>
 
@@ -197,6 +197,7 @@
             :disabled="isEditing"
             :placeholder="t('secrets.form.keyPlaceholder')"
             :maxlength="128"
+            @keydown.enter="onSecretFormEnter"
           >
             <template #prefix><KeyOutlined class="input-prefix-icon" /></template>
           </a-input>
@@ -212,6 +213,7 @@
             v-model:value="formState.value"
             :placeholder="t('secrets.form.valPlaceholder')"
             allow-clear
+            @keydown.enter="onSecretFormEnter"
           >
             <template #prefix><LockOutlined class="input-prefix-icon" /></template>
           </a-input-password>
@@ -257,6 +259,7 @@ import {
 import PageHeader from '../components/shared/PageHeader.vue'
 import { useClipboard } from '../composables/useClipboard'
 import { useI18n } from '../i18n'
+import { isImeComposing } from '../utils/ime'
 import {
   deleteSecret,
   fetchSecrets,
@@ -393,6 +396,12 @@ const openEditModal = (item: SecretItem) => {
 }
 
 // 提交表单保存
+const onSecretFormEnter = (event: KeyboardEvent) => {
+  if (isImeComposing(event) || saving.value) return
+  event.preventDefault()
+  void handleSubmit()
+}
+
 const handleSubmit = async () => {
   validationTriggered.value = true
   try {

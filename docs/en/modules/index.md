@@ -7,11 +7,9 @@ version: "1.0"
 
 # Modules
 
-Runner, Observability, Secrets modules.
+English module guides. For Runner and Observability specifications, see [docs/zh/modules/](../../zh/modules/index.md).
 
-## 文件列表
+## Files
 
-- [runner](runner.md): Runner module
 - [mcp](mcp.md): MCP module (exposing Flows as MCP tools to Agents)
-- [observability](observability.md): Observability module
-- [secrets](secrets.md): Secrets module
+- [secrets](secrets.md): Secrets Vault & credential management

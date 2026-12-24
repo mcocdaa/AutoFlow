@@ -7,6 +7,8 @@ version: "2.1"
 
 # 前端总览
 
+> Status: active | Authority: ai-derived
+
 AutoFlow 前端基于 **Vue 3.5 + Vite + Ant Design Vue 4 + VueFlow + CodeMirror 6** 构建，提供可视化 DAG 编排画布、Flow Hub 流程市场、运行流程、单步调试、运行历史、凭据保密柜与插件管理七大核心视图，并支持 **`zh-CN` / `en-US` 中英双语实时无损切换**。
 
 ## 路由与页面能力

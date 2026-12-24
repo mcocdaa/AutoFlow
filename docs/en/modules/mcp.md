@@ -7,6 +7,8 @@ version: "1.0"
 
 # MCP Module
 
+> Status: active | Authority: mixed (Part I user-approved; Part II ai-derived)
+
 AutoFlow provides a built-in **MCP (Model Context Protocol) Server** inside the same container image, exposing workflow capabilities as structured tools to any MCP-compatible AI Agent (Claude Code/Desktop, Cursor, OpenClaw, etc.). Instead of raw shell commands, agent invocations produce auditable, replayable runs with persisted history and artifacts.
 
 - Endpoint: `POST /mcp` (Streamable HTTP, stateless + JSON response), served on the same port as the WebUI and REST API

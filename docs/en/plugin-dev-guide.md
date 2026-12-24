@@ -7,6 +7,8 @@ version: "2.0"
 
 # AutoFlow Plugin Development Guide
 
+> Status: active | Authority: ai-derived
+
 This guide covers plugin development for AutoFlow using the `Plugin` base class ABI. It is aimed at team developers; reading it end-to-end covers the core concepts.
 
 ## Table of Contents

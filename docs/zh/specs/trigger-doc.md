@@ -1,5 +1,7 @@
 # TriggerDoc 规范
 
+> Status: active | Authority: ai-derived
+
 TriggerDoc（触发文档）用于描述“为什么/何时跑”：它把触发器（Trigger）与要执行的 Flow 关联起来，并允许声明运行策略（例如是否启用校验）。
 
 TriggerDoc 的目标是：任务可以像代码一样被管理（版本化、审计、复用），并能由 UI 辅助生成。

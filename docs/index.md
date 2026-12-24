@@ -11,6 +11,7 @@ AutoFlow 项目文档索引（当下系统的活体参考；历史方案归档�
 
 ## 导航
 
+- [README](README.md): 文档与用户决策总账（Decision & Doc Ledger）
 - [zh](zh/index.md): 中文框架与模块文档
 - [en](en/index.md): English framework documentation
 - [architecture](architecture/index.md): 架构总览入口

@@ -7,6 +7,8 @@ version: "2.1"
 
 # Frontend Overview
 
+> Status: active | Authority: ai-derived
+
 The AutoFlow frontend is built with **Vue 3.5 + Vite + Ant Design Vue 4 + VueFlow + CodeMirror 6**. It provides seven core views—Visual DAG Canvas, Flow Hub Marketplace, Run Flow, Step Debugger, Run History, Secrets Vault, and Plugins—with full **`zh-CN` / `en-US` bilingual switching**.
 
 ## Routes & Capabilities

@@ -7,6 +7,8 @@ version: "1.0"
 
 # MCP 模块
 
+> Status: active | Authority: mixed (Part I user-approved; Part II ai-derived)
+
 AutoFlow 在同一个镜像内提供 **MCP（Model Context Protocol）Server**，把 Flow 能力以工具暴露给任意支持 MCP 的 Agent（Claude Code/Desktop、Cursor 等）。Agent 调用得到的是"有历史、有产物、可回放"的运行，而不是裸命令。
 
 - 端点：`POST /mcp`（Streamable HTTP，stateless + JSON 响应），与前端/API 同端口

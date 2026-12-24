@@ -67,7 +67,7 @@
           allow-clear
           size="middle"
           @search="onSearch"
-          @pressEnter="onSearch"
+          @keydown.enter="onSearchKeydown"
         />
       </div>
     </div>
@@ -97,12 +97,12 @@
 
           <!-- 卡片主内容：标题、标识、描述 -->
           <div class="card-main">
-            <h3 class="flow-title" :title="flow.title">{{ flow.title }}</h3>
+            <h3 class="flow-title" v-tooltip="flow.title">{{ flow.title }}</h3>
             <div class="flow-name-row">
               <code class="flow-id-chip">{{ flow.name }}</code>
               <span class="flow-version">v{{ flow.version }}</span>
             </div>
-            <p class="flow-description" :title="flow.description">
+            <p class="flow-description" v-tooltip="flow.description">
               {{ flow.description }}
             </p>
           </div>
@@ -250,6 +250,7 @@ import PageHeader from '../components/shared/PageHeader.vue'
 import CodeEditor from '../components/shared/CodeEditor.vue'
 import { useClipboard } from '../composables/useClipboard'
 import { HUB_FLOW_I18N, localizeFlowYaml, useI18n } from '../i18n'
+import { isImeComposing } from '../utils/ime'
 import {
   fetchHubFlowDetail,
   fetchHubFlows,
@@ -356,6 +357,14 @@ const onCategoryChange = () => {
 
 const onSearch = () => {
   // 本地过滤即时响应
+}
+
+const onSearchKeydown = (event: KeyboardEvent) => {
+  if (isImeComposing(event)) {
+    event.preventDefault()
+    return
+  }
+  onSearch()
 }
 
 const resetFilters = () => {
