@@ -60,7 +60,7 @@ jobs:
               sys.exit(f"Version mismatch for tag {tag}: root={root_ver}, frontend={frontend_ver}")
           PY
       - name: Install uv
-        uses: astral-sh/setup-uv@v10.4.0
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           version: "0.11.19"
           enable-cache: true
